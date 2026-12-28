@@ -4,7 +4,7 @@ Application code is not in the repo yet. Use this file as the setup target. Comm
 
 ## Requirements
 
-- Python, installed and usable by `uv`
+- Python 3.14, installed and usable by `uv`. The backend pins 3.14 because `onnxruntime` (needed later by ChromaDB) has no Python 3.15 wheel.
 - `uv` for all Python packages. Do not use pip or conda.
 - Node.js and npm for the frontend, starting in Phase 7
 - Free API keys only:

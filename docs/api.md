@@ -61,6 +61,8 @@ The response is an SSE stream. Planned event types:
 
 The backend saves the user message and the full assistant message.
 
+From Phase 4, if the conversation title is empty, the backend sets it from the first user message, trimmed to 60 characters.
+
 ## Documents
 
 Available from Phase 6.

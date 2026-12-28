@@ -4,7 +4,7 @@
 
 **Decision:** Docs and UI use the name NovaAI.
 
-**Reason:** The project folder is `NovaAI`. The Cursor rules file still says WasiqGPT; that label is outdated.
+**Reason:** The project folder is `NovaAI`. The Cursor rules file now uses the same name.
 
 ## 2026-12-28 — Groq chat model
 
@@ -32,9 +32,9 @@
 
 ## 2026-12-28 — Memory recall tool
 
-**Decision:** The memory recall tool searches saved past conversations in SQLite and returns matching messages.
+**Decision:** The memory recall tool does a keyword search over saved past conversations in SQLite. It excludes the current conversation. It returns at most 5 messages, each with the conversation title and date.
 
-**Reason:** Current-thread history is already loaded when a conversation is opened. The tool is for finding facts from earlier chats.
+**Reason:** Current-thread history is already loaded when a conversation is opened. The tool is for finding facts from earlier chats, without flooding the agent with matches.
 
 ## 2026-12-28 — Frontend package manager
 
@@ -47,3 +47,15 @@
 **Decision:** Backend `http://127.0.0.1:8000`. Frontend `http://127.0.0.1:3000`.
 
 **Reason:** These are the usual local defaults for FastAPI and Next.js, and they keep CORS simple in Phase 8.
+
+## 2026-12-28 — Backend pins Python 3.14
+
+**Decision:** From Phase 1, the backend pins Python 3.14.
+
+**Reason:** This machine’s default Python is 3.15. ChromaDB itself publishes wheels that can install on 3.15, but ChromaDB depends on `onnxruntime`, and `onnxruntime` 1.32.0 has no Python 3.15 wheel. Pinning 3.14 keeps Phase 6 installable.
+
+## 2026-12-28 — Render free-tier storage is temporary
+
+**Decision:** SQLite and ChromaDB files on Render free tier are temporary. They reset on redeploy. This is accepted for now.
+
+**Reason:** Free-tier disks do not keep local files across deploys. Persistent storage can be added later if needed.

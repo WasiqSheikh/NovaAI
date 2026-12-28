@@ -15,13 +15,15 @@ Planning is done. Application code is not written yet. Implementation follows `P
 - Search: Tavily
 - Streaming: SSE
 - Deploy: Render (backend), Vercel (frontend)
-- Python packages: `uv` only
+- Python: 3.14, packages via `uv` only
 
 ## How it works
 
 The Next.js UI talks only to FastAPI. FastAPI runs a LangGraph agent. The agent answers directly or calls a tool. Tokens stream back to the UI. Conversations are saved in SQLite.
 
 There is no login. Every conversation uses `user_id = "local"` so real accounts can be added later without redesigning the database.
+
+On Render free tier, SQLite and ChromaDB files are temporary and reset on redeploy. That limit is accepted for now.
 
 ## Docs
 

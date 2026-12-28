@@ -5,6 +5,7 @@
 User -> Next.js UI -> FastAPI -> LangGraph Agent
 Agent decides: answer directly, or call a tool.
 Tools: Tavily web search, RAG document search, memory recall.
+Memory recall is a keyword search over past conversations. It skips the current conversation and returns at most 5 messages with title and date.
 Agent loops until the answer is ready.
 Tokens stream back to the UI via SSE.
 Conversation is saved in SQLite via SQLAlchemy.

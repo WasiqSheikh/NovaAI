@@ -17,7 +17,7 @@ Status values: `not started` · `in progress` · `done`
 | File | What it must achieve |
 | --- | --- |
 | `backend/pyproject.toml` | Project metadata and dependencies, managed only with `uv`. |
-| `backend/.python-version` | Pins the Python version used by `uv`. |
+| `backend/.python-version` | Pins Python 3.14 for `uv`. |
 | `backend/app/__init__.py` | Marks `app` as a Python package. |
 | `backend/app/main.py` | Creates the FastAPI app and includes the health route. |
 | `backend/app/core/__init__.py` | Marks `core` as a package. |
@@ -100,7 +100,7 @@ Status values: `not started` · `in progress` · `done`
 
 **Status:** not started
 
-**Goal:** Stream the assistant reply to the client with SSE, and save both the user message and the assistant message in the database.
+**Goal:** Stream the assistant reply to the client with SSE, and save both the user message and the assistant message in the database. When a conversation has no title yet, set the title from the first user message, trimmed to 60 characters.
 
 **Files to create**
 
@@ -108,7 +108,7 @@ Status values: `not started` · `in progress` · `done`
 | --- | --- |
 | `backend/app/api/chat.py` | Replace the Phase 3 JSON reply with an SSE stream. |
 | `backend/app/services/agent.py` | Yield tokens as they arrive. |
-| `backend/app/services/memory.py` | Load conversation history and save new messages. |
+| `backend/app/services/memory.py` | Load conversation history and save new messages. If the conversation title is empty, set it from the first user message, trimmed to 60 characters. |
 | `backend/app/schemas/chat.py` | Match the SSE contract in `docs/api.md`. |
 
 **Docs to update:** `docs/api.md`, `docs/architecture.md`, `README.md`, `PLAN.md`
@@ -119,6 +119,7 @@ Status values: `not started` · `in progress` · `done`
 2. Send a chat message and watch tokens arrive over time, not as one block.
 3. Reload that conversation from the conversations API and confirm both messages were saved.
 4. Send a follow-up question and confirm the agent can use the earlier messages as context.
+5. Start a new conversation, send a long first message, and confirm the saved title is that message trimmed to 60 characters.
 
 ---
 
@@ -126,13 +127,13 @@ Status values: `not started` · `in progress` · `done`
 
 **Status:** not started
 
-**Goal:** Let the agent choose to answer directly, search the web with Tavily, or recall matching messages from past conversations.
+**Goal:** Let the agent choose to answer directly, search the web with Tavily, or recall matching messages from past conversations. Memory recall is a keyword search over past conversations. It excludes the current conversation and returns at most 5 messages, each with conversation title and date.
 
 **Files to create**
 
 | File | What it must achieve |
 | --- | --- |
-| `backend/app/services/tools.py` | Tavily search tool and memory-recall tool. Memory recall searches saved SQLite messages and returns matches. |
+| `backend/app/services/tools.py` | Tavily search tool and memory-recall tool. Memory recall does a keyword search over past conversations, excludes the current conversation, and returns at most 5 messages with conversation title and date. |
 | `backend/app/services/agent.py` | Give the agent those tools and let it loop until the answer is ready. |
 | `backend/app/core/config.py` | Adds `TAVILY_API_KEY`. |
 | `backend/pyproject.toml` | Adds Tavily after you approve the package. |
@@ -143,7 +144,8 @@ Status values: `not started` · `in progress` · `done`
 
 1. Ask a current-events question and confirm the agent can use Tavily.
 2. Save a fact in one conversation, start a new conversation, ask about that fact, and confirm memory recall can find it.
-3. Ask a simple question that needs no tool and confirm the agent can still answer directly.
+3. Confirm memory recall does not return messages from the current conversation, and never returns more than 5 matches.
+4. Ask a simple question that needs no tool and confirm the agent can still answer directly.
 
 ---
 
@@ -209,7 +211,7 @@ Status values: `not started` · `in progress` · `done`
 
 **Status:** not started
 
-**Goal:** The browser talks only to FastAPI. Enable CORS. Match the API contract in `docs/api.md`. Sidebar loads real conversations. Chat streams real tokens.
+**Goal:** The browser talks only to FastAPI. Enable CORS. Match the API contract in `docs/api.md`. Sidebar loads real conversations. Chat streams real tokens. The chat UI must include a document upload control.
 
 **Files to create or change**
 
@@ -218,7 +220,8 @@ Status values: `not started` · `in progress` · `done`
 | `backend/app/main.py` | CORS for the local frontend origin. |
 | `backend/app/core/config.py` | Allowed frontend origin from settings. |
 | `frontend/lib/api.ts` | Real calls for health, conversations, chat SSE, and document upload. |
-| `frontend/app/page.tsx` and chat components | Load history, send messages, and render the live stream. |
+| `frontend/app/page.tsx` and chat components | Load history, send messages, render the live stream, and show a required document upload control. |
+| `frontend/components/document-upload.tsx` | Upload PDF, TXT, or Markdown to FastAPI and show success or a clear error. |
 | `frontend/.env.example` | `NEXT_PUBLIC_API_URL` only. |
 
 **Docs to update:** `docs/api.md`, `docs/setup.md`, `README.md`, `PLAN.md`
@@ -228,7 +231,8 @@ Status values: `not started` · `in progress` · `done`
 1. Run backend and frontend together.
 2. Create a chat from the UI, send a message, and watch tokens appear.
 3. Refresh the page, open the same conversation from the sidebar, and confirm history loads.
-4. Upload a document from the UI if the upload control exists, or confirm the API still works from `/docs`.
+4. Upload a PDF, TXT, or Markdown file from the UI upload control and confirm the backend accepts it.
+5. Try an unsupported file type from the same control and confirm the UI shows a clear error.
 
 ---
 
