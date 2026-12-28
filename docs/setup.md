@@ -28,6 +28,7 @@ Later phases will add:
 ```
 GROQ_API_KEY=
 GROQ_MODEL=openai/gpt-oss-120b
+GROQ_ALLOWED_MODELS=openai/gpt-oss-120b,openai/gpt-oss-20b,qwen/qwen3.8-27b
 GOOGLE_API_KEY=
 GEMINI_EMBEDDING_MODEL=gemini-embedding-001
 TAVILY_API_KEY=

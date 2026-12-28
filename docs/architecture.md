@@ -3,6 +3,7 @@
 ## Workflow
 
 User -> Next.js UI -> FastAPI -> LangGraph Agent
+The UI can choose a Groq chat model. FastAPI validates it and falls back to `openai/gpt-oss-120b` if needed.
 Agent decides: answer directly, or call a tool.
 Tools: Tavily web search, RAG document search, memory recall.
 Memory recall is a keyword search over past conversations. It skips the current conversation and returns at most 5 messages with title and date.
@@ -25,7 +26,9 @@ Opening one loads its messages and gives the agent context.
 
 - Frontend: Next.js (App Router), TypeScript, Tailwind, shadcn/ui
 - Backend: FastAPI, LangGraph, LangChain
-- LLM: Groq (chat), Gemini (embeddings) — free tiers only
+- LLM: Groq chat models `openai/gpt-oss-120b` (default), `openai/gpt-oss-20b`, `qwen/qwen3.8-27b`
+- Embeddings: Gemini `gemini-embedding-001` only. The model selector does not change embeddings.
+- Free tiers only
 - Tools: Tavily search, RAG over uploaded documents
 - Memory: SQLAlchemy + SQLite
 - Vector DB: ChromaDB
@@ -43,5 +46,5 @@ backend/app/
   services/          agent, memory, rag, tools
 
 frontend/
-  Next.js app: chat window, sidebar, streaming UI.
+  Next.js app: chat window, sidebar, model selector, streaming UI.
   Talks only to FastAPI. No agent logic in Next.js.

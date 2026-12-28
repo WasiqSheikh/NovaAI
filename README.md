@@ -10,7 +10,7 @@ Phase 2 is done. The backend stores conversations in SQLite and exposes conversa
 
 - Frontend: Next.js App Router, TypeScript, Tailwind CSS, shadcn/ui
 - Backend: FastAPI, LangGraph, LangChain, SQLAlchemy, SQLite, ChromaDB
-- Chat model: Groq `openai/gpt-oss-120b`
+- Chat models: Groq `openai/gpt-oss-120b` (default), `openai/gpt-oss-20b`, `qwen/qwen3.8-27b`
 - Embeddings: Gemini `gemini-embedding-001`
 - Search: Tavily
 - Streaming: SSE
@@ -35,6 +35,8 @@ The SQLite file `backend/novaai.db` is created on first start and is gitignored.
 ## How it works
 
 The Next.js UI talks only to FastAPI. FastAPI runs a LangGraph agent. The agent answers directly or calls a tool. Tokens stream back to the UI. Conversations are saved in SQLite.
+
+From Phase 7, the chat UI will have a model selector. From Phase 8, every chat request sends the selected Groq model. The Gemini key is used only for embeddings.
 
 There is no login. Every conversation uses `user_id = "local"` so real accounts can be added later without redesigning the database.
 

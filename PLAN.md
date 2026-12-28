@@ -74,17 +74,17 @@ Status values: `not started` · `in progress` · `done`
 
 **Status:** not started
 
-**Goal:** Send a user message to a LangGraph agent that replies with Groq model `openai/gpt-oss-120b`. No streaming, no tools, no document search.
+**Goal:** Send a user message to a LangGraph agent that replies with a Groq chat model. The request may include an optional model name. The agent is built for the selected allowed model, with caching per model. Default is `openai/gpt-oss-120b`. No streaming, no tools, no document search.
 
 **Files to create**
 
 | File | What it must achieve |
 | --- | --- |
 | `backend/app/services/__init__.py` | Marks `services` as a package. |
-| `backend/app/services/agent.py` | Builds a LangGraph agent that takes messages and returns one assistant reply. |
-| `backend/app/schemas/chat.py` | Chat request and non-streaming response shapes. |
-| `backend/app/api/chat.py` | A simple chat endpoint for this phase only. Full reply in one JSON body. |
-| `backend/app/core/config.py` | Adds `GROQ_API_KEY` and the Groq model name from settings. |
+| `backend/app/services/agent.py` | Builds a LangGraph agent for the selected allowed model, caches one agent per model, and returns one assistant reply. |
+| `backend/app/schemas/chat.py` | Chat request and non-streaming response shapes. The request accepts an optional `model` field. |
+| `backend/app/api/chat.py` | A simple chat endpoint for this phase only. Full reply in one JSON body. Validates `model` against the allowed list and falls back to the default if missing or invalid. |
+| `backend/app/core/config.py` | Adds `GROQ_API_KEY`, the default Groq model, and the allowed model list. |
 | `backend/pyproject.toml` | Adds LangGraph, LangChain, and the Groq integration after you approve the packages. |
 
 **Docs to update:** `docs/api.md`, `docs/setup.md`, `README.md`, `PLAN.md`
@@ -92,9 +92,10 @@ Status values: `not started` · `in progress` · `done`
 **How you will verify**
 
 1. Put `GROQ_API_KEY` in `backend/.env` (never in code).
-2. Call the temporary chat endpoint with a short question.
-3. Confirm a text reply comes back from Groq.
-4. Confirm the agent does not call search, RAG, or memory tools yet.
+2. Call the temporary chat endpoint with a short question and no `model`. Confirm a reply from the default model.
+3. Call again with `openai/gpt-oss-20b` and confirm a reply.
+4. Call with an invalid model name and confirm the backend falls back to the default instead of crashing.
+5. Confirm the agent does not call search, RAG, or memory tools yet.
 
 ---
 
@@ -108,10 +109,10 @@ Status values: `not started` · `in progress` · `done`
 
 | File | What it must achieve |
 | --- | --- |
-| `backend/app/api/chat.py` | Replace the Phase 3 JSON reply with an SSE stream. |
-| `backend/app/services/agent.py` | Yield tokens as they arrive. |
+| `backend/app/api/chat.py` | Replace the Phase 3 JSON reply with an SSE stream. Keep the same optional `model` field, validation, and default fallback. |
+| `backend/app/services/agent.py` | Yield tokens as they arrive, using the cached agent for the selected model. |
 | `backend/app/services/memory.py` | Load conversation history and save new messages. If the conversation title is empty, set it from the first user message, trimmed to 60 characters. |
-| `backend/app/schemas/chat.py` | Match the SSE contract in `docs/api.md`. |
+| `backend/app/schemas/chat.py` | Match the SSE contract in `docs/api.md`, including the optional `model` field. |
 
 **Docs to update:** `docs/api.md`, `docs/architecture.md`, `README.md`, `PLAN.md`
 
@@ -122,6 +123,7 @@ Status values: `not started` · `in progress` · `done`
 3. Reload that conversation from the conversations API and confirm both messages were saved.
 4. Send a follow-up question and confirm the agent can use the earlier messages as context.
 5. Start a new conversation, send a long first message, and confirm the saved title is that message trimmed to 60 characters.
+6. Send a streaming chat request with `model` set to `qwen/qwen3.8-27b` and confirm tokens still arrive.
 
 ---
 
@@ -184,7 +186,7 @@ Status values: `not started` · `in progress` · `done`
 
 **Status:** not started
 
-**Goal:** Build the chat UI: sidebar, chat window, and streaming display. No agent logic in Next.js. Live API wiring is Phase 8.
+**Goal:** Build the chat UI: sidebar, chat window, streaming display, and a model selector dropdown. No agent logic in Next.js. Live API wiring is Phase 8.
 
 **Files to create**
 
@@ -194,7 +196,8 @@ Status values: `not started` · `in progress` · `done`
 | `frontend/app/layout.tsx` | App shell and global styles. |
 | `frontend/app/page.tsx` | Main chat page. |
 | `frontend/components/sidebar.tsx` | Conversation list and a way to start a new chat. Empty list is allowed in this phase. |
-| `frontend/components/chat-window.tsx` | Message list and composer. |
+| `frontend/components/chat-window.tsx` | Message list, composer, and model selector dropdown. |
+| `frontend/components/model-selector.tsx` | Dropdown of the three allowed Groq chat models. Default is `openai/gpt-oss-120b`. |
 | `frontend/components/message-list.tsx` | Shows user and assistant messages, including tokens as they stream in a later phase. |
 | `frontend/lib/api.ts` | Client helpers that will call FastAPI. In this phase they may be unused or stubbed. |
 
@@ -205,7 +208,8 @@ Status values: `not started` · `in progress` · `done`
 1. Start the Next.js app.
 2. Confirm the sidebar and chat window render on desktop and mobile widths.
 3. Type a message in the composer and confirm the UI accepts it.
-4. Confirm there are no Next.js API routes for agent logic.
+4. Open the model selector and confirm the three allowed models are listed, with `openai/gpt-oss-120b` as the default.
+5. Confirm there are no Next.js API routes for agent logic.
 
 ---
 
@@ -213,7 +217,7 @@ Status values: `not started` · `in progress` · `done`
 
 **Status:** not started
 
-**Goal:** The browser talks only to FastAPI. Enable CORS. Match the API contract in `docs/api.md`. Sidebar loads real conversations. Chat streams real tokens. The chat UI must include a document upload control.
+**Goal:** The browser talks only to FastAPI. Enable CORS. Match the API contract in `docs/api.md`. Sidebar loads real conversations. Chat streams real tokens. The chat UI must include a document upload control. The selected model is sent with every chat request.
 
 **Files to create or change**
 
@@ -221,8 +225,8 @@ Status values: `not started` · `in progress` · `done`
 | --- | --- |
 | `backend/app/main.py` | CORS for the local frontend origin. |
 | `backend/app/core/config.py` | Allowed frontend origin from settings. |
-| `frontend/lib/api.ts` | Real calls for health, conversations, chat SSE, and document upload. |
-| `frontend/app/page.tsx` and chat components | Load history, send messages, render the live stream, and show a required document upload control. |
+| `frontend/lib/api.ts` | Real calls for health, conversations, chat SSE, and document upload. Chat requests include the selected `model`. |
+| `frontend/app/page.tsx` and chat components | Load history, send messages, render the live stream, send the selected model, and show a required document upload control. |
 | `frontend/components/document-upload.tsx` | Upload PDF, TXT, or Markdown to FastAPI and show success or a clear error. |
 | `frontend/.env.example` | `NEXT_PUBLIC_API_URL` only. |
 
@@ -235,6 +239,7 @@ Status values: `not started` · `in progress` · `done`
 3. Refresh the page, open the same conversation from the sidebar, and confirm history loads.
 4. Upload a PDF, TXT, or Markdown file from the UI upload control and confirm the backend accepts it.
 5. Try an unsupported file type from the same control and confirm the UI shows a clear error.
+6. Switch the model selector to another allowed model, send a message, and confirm a reply comes back.
 
 ---
 

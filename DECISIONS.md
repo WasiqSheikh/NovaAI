@@ -8,7 +8,7 @@
 
 ## 2026-12-28 — Groq chat model
 
-**Decision:** Chat uses Groq model `openai/gpt-oss-120b`.
+**Decision:** The default chat model is Groq `openai/gpt-oss-120b`. Later, the chat UI can switch among the allowed models in the model-selector decision.
 
 **Reason:** You chose this model. Groq’s public models page lists it as a current production model. Llama chat models were not chosen.
 
@@ -65,6 +65,18 @@
 **Decision:** From Phase 1, the backend pins Python 3.14.
 
 **Reason:** This machine’s default Python is 3.15. ChromaDB itself publishes wheels that can install on 3.15, but ChromaDB depends on `onnxruntime`, and `onnxruntime` 1.32.0 has no Python 3.15 wheel. Pinning 3.14 keeps Phase 6 installable.
+
+## 2026-12-28 — Chat model selector
+
+**Decision:** The chat UI will have a model selector dropdown, like ChatGPT. Allowed Groq chat models, all using the same `GROQ_API_KEY`:
+
+- `openai/gpt-oss-120b` — default, best quality
+- `openai/gpt-oss-20b` — fast
+- `qwen/qwen3.8-27b` — alternative
+
+The backend validates the requested model against this list. If the model is missing or invalid, it falls back to the default. The Gemini key stays embeddings-only. The selector never touches embeddings.
+
+**Reason:** You asked for a ChatGPT-style selector. These three IDs were checked on Groq’s official Supported Models page and Rate Limits page on 2026-12-28. `openai/gpt-oss-120b` and `openai/gpt-oss-20b` are production models. `qwen/qwen3.8-27b` is listed as a preview model, and it appears on the same rate-limit table as the other two.
 
 ## 2026-12-28 — Render free-tier storage is temporary
 

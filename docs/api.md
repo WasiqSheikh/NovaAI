@@ -38,6 +38,25 @@ Returns one conversation and its `messages` list. A new conversation has an empt
 
 Phase 3 adds a temporary JSON chat endpoint for testing the agent.
 
+From Phase 3, the chat request may include an optional `model` field.
+
+Allowed values:
+
+- `openai/gpt-oss-120b` — default
+- `openai/gpt-oss-20b`
+- `qwen/qwen3.8-27b`
+
+If `model` is missing or not in this list, the backend uses the default. The same `GROQ_API_KEY` is used for all three. Embeddings are not affected.
+
+Phase 3 request:
+
+```json
+{
+  "message": "user text",
+  "model": "openai/gpt-oss-120b"
+}
+```
+
 From Phase 4, chat uses SSE:
 
 `POST /chat`
@@ -47,7 +66,8 @@ Request:
 ```json
 {
   "conversation_id": "optional-existing-id",
-  "message": "user text"
+  "message": "user text",
+  "model": "openai/gpt-oss-120b"
 }
 ```
 
