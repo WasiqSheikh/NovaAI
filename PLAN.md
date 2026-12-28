@@ -72,7 +72,7 @@ Status values: `not started` · `in progress` · `done`
 
 ## Phase 3 — LangGraph agent (no tools)
 
-**Status:** not started
+**Status:** done
 
 **Goal:** Send a user message to a LangGraph agent that replies with a Groq chat model. The request may include an optional model name. The agent is built for the selected allowed model, with caching per model. Default is `openai/gpt-oss-120b`. No streaming, no tools, no document search.
 

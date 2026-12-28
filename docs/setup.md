@@ -1,6 +1,6 @@
 # Setup
 
-Phase 1 and Phase 2 backend commands are real. Later sections stay as targets until that phase lands.
+Phase 1, Phase 2, and Phase 3 backend commands are real. Later sections stay as targets until that phase lands.
 
 ## Requirements
 
@@ -16,19 +16,21 @@ Never put real keys in code, docs, or git.
 
 ## Environment files
 
-Backend (`backend/.env`). Phase 2 needs:
+Backend (`backend/.env`). Phase 3 needs:
 
 ```
 APP_NAME=NovaAI
 DATABASE_URL=sqlite:///./novaai.db
+GROQ_API_KEY=
+GROQ_MODEL=openai/gpt-oss-120b
+GROQ_ALLOWED_MODELS=openai/gpt-oss-120b,openai/gpt-oss-20b,qwen/qwen3.8-27b
 ```
+
+Put your real Groq key in `GROQ_API_KEY`. Never commit `.env`.
 
 Later phases will add:
 
 ```
-GROQ_API_KEY=
-GROQ_MODEL=openai/gpt-oss-120b
-GROQ_ALLOWED_MODELS=openai/gpt-oss-120b,openai/gpt-oss-20b,qwen/qwen3.8-27b
 GOOGLE_API_KEY=
 GEMINI_EMBEDDING_MODEL=gemini-embedding-001
 TAVILY_API_KEY=
@@ -64,6 +66,8 @@ Health check: open `http://127.0.0.1:8000/health`. The response must be:
 ```
 
 Conversation check: open `http://127.0.0.1:8000/docs`, create a conversation, list it, then restart the server and confirm it is still there. The database file is `backend/novaai.db`. It must stay gitignored.
+
+Chat check: put `GROQ_API_KEY` in `backend/.env`, restart the server, then use `POST /chat` in `/docs`.
 
 ## Frontend (from Phase 7)
 

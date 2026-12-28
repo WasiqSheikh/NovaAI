@@ -48,6 +48,12 @@
 
 **Reason:** These are the usual local defaults for FastAPI and Next.js, and they keep CORS simple in Phase 8.
 
+## 2026-12-28 — Phase 3 packages
+
+**Decision:** Phase 3 adds `langgraph`, `langchain`, and `langchain-groq`.
+
+**Reason:** You approved those three packages. Current docs use LangGraph for the agent graph, LangChain for messages, and `langchain-groq` `ChatGroq` for Groq chat.
+
 ## 2026-12-28 — Phase 2 packages
 
 **Decision:** Phase 2 adds only `sqlalchemy`.

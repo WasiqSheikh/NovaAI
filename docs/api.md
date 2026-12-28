@@ -1,6 +1,6 @@
 # API
 
-Phase 1 health and Phase 2 conversations are live. Later endpoints are still the planned contract until their `PLAN.md` phase lands.
+Phase 1 health, Phase 2 conversations, and Phase 3 temporary JSON chat are live. Later endpoints are still the planned contract until their `PLAN.md` phase lands.
 
 Base URL (local): `http://127.0.0.1:8000`
 
@@ -36,7 +36,7 @@ Returns one conversation and its `messages` list. A new conversation has an empt
 
 ## Chat
 
-Phase 3 adds a temporary JSON chat endpoint for testing the agent.
+Phase 3 temporary JSON chat is live. It does not stream and does not save messages yet.
 
 From Phase 3, the chat request may include an optional `model` field.
 
@@ -48,6 +48,8 @@ Allowed values:
 
 If `model` is missing or not in this list, the backend uses the default. The same `GROQ_API_KEY` is used for all three. Embeddings are not affected.
 
+`POST /chat`
+
 Phase 3 request:
 
 ```json
@@ -56,6 +58,17 @@ Phase 3 request:
   "model": "openai/gpt-oss-120b"
 }
 ```
+
+Phase 3 response:
+
+```json
+{
+  "reply": "assistant text",
+  "model": "openai/gpt-oss-120b"
+}
+```
+
+`model` in the response is the model actually used after validation and fallback.
 
 From Phase 4, chat uses SSE:
 
