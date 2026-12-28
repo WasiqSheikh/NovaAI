@@ -1,0 +1,36 @@
+# NovaAI
+
+NovaAI is a learning project: a chat app with an agent that can reply, search the web, recall past conversations, and answer from uploaded documents.
+
+## Current status
+
+Planning is done. Application code is not written yet. Implementation follows `PLAN.md`, one phase at a time.
+
+## Stack
+
+- Frontend: Next.js App Router, TypeScript, Tailwind CSS, shadcn/ui
+- Backend: FastAPI, LangGraph, LangChain, SQLAlchemy, SQLite, ChromaDB
+- Chat model: Groq `openai/gpt-oss-120b`
+- Embeddings: Gemini `gemini-embedding-001`
+- Search: Tavily
+- Streaming: SSE
+- Deploy: Render (backend), Vercel (frontend)
+- Python packages: `uv` only
+
+## How it works
+
+The Next.js UI talks only to FastAPI. FastAPI runs a LangGraph agent. The agent answers directly or calls a tool. Tokens stream back to the UI. Conversations are saved in SQLite.
+
+There is no login. Every conversation uses `user_id = "local"` so real accounts can be added later without redesigning the database.
+
+## Docs
+
+- [Architecture](docs/architecture.md)
+- [API](docs/api.md)
+- [Setup](docs/setup.md)
+- [Plan](PLAN.md)
+- [Decisions](DECISIONS.md)
+
+## Rules
+
+See `.cursor/rules/project.mdc`.

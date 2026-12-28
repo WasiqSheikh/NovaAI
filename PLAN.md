@@ -1,0 +1,281 @@
+# NovaAI Implementation Plan
+
+Work one phase at a time. Do not start the next phase until the current one is verified.
+
+Status values: `not started` · `in progress` · `done`
+
+---
+
+## Phase 1 — Backend foundation
+
+**Status:** not started
+
+**Goal:** A FastAPI app that starts, reads settings from `.env`, and answers a health check. No database, no LLM, no frontend.
+
+**Files to create**
+
+| File | What it must achieve |
+| --- | --- |
+| `backend/pyproject.toml` | Project metadata and dependencies, managed only with `uv`. |
+| `backend/.python-version` | Pins the Python version used by `uv`. |
+| `backend/app/__init__.py` | Marks `app` as a Python package. |
+| `backend/app/main.py` | Creates the FastAPI app and includes the health route. |
+| `backend/app/core/__init__.py` | Marks `core` as a package. |
+| `backend/app/core/config.py` | Loads environment variables. No secrets in code. |
+| `backend/app/api/__init__.py` | Marks `api` as a package. |
+| `backend/app/api/health.py` | `GET /health` returns a simple OK payload. |
+| `backend/.env.example` | Lists required variable **names** only. No real keys. |
+
+**Docs to update:** `README.md`, `docs/setup.md`, `docs/api.md`, `PLAN.md`
+
+**How you will verify**
+
+1. From `backend/`, run `uv sync`.
+2. Start the server with the command written in `docs/setup.md`.
+3. Open `http://127.0.0.1:8000/health` and confirm an OK response.
+4. Confirm `.env` is not committed.
+
+---
+
+## Phase 2 — Database and memory
+
+**Status:** not started
+
+**Goal:** Save conversations and messages in SQLite with SQLAlchemy. Support one local user now, without blocking a future login.
+
+**Files to create**
+
+| File | What it must achieve |
+| --- | --- |
+| `backend/app/db/__init__.py` | Marks `db` as a package. |
+| `backend/app/db/session.py` | Creates the SQLite engine and session dependency. |
+| `backend/app/db/models.py` | `Conversation` and `Message` tables. `Conversation.user_id` defaults to `"local"`. |
+| `backend/app/schemas/__init__.py` | Marks `schemas` as a package. |
+| `backend/app/schemas/conversation.py` | Request and response shapes for conversations and messages. |
+| `backend/app/api/conversations.py` | List conversations, create one, and load messages for one conversation. |
+| `backend/app/main.py` | Include the conversations router and create tables on startup. |
+
+**Docs to update:** `docs/architecture.md` (only if a detail changed), `docs/api.md`, `docs/setup.md`, `README.md`, `PLAN.md`, `DECISIONS.md` if a new choice appears
+
+**How you will verify**
+
+1. Start the backend.
+2. Create a conversation through the API docs at `http://127.0.0.1:8000/docs`.
+3. List conversations and confirm the new one appears.
+4. Open that conversation and confirm an empty message list.
+5. Restart the server and confirm the conversation is still there.
+6. Confirm the saved row has `user_id = "local"`.
+
+---
+
+## Phase 3 — LangGraph agent (no tools)
+
+**Status:** not started
+
+**Goal:** Send a user message to a LangGraph agent that replies with Groq model `openai/gpt-oss-120b`. No streaming, no tools, no document search.
+
+**Files to create**
+
+| File | What it must achieve |
+| --- | --- |
+| `backend/app/services/__init__.py` | Marks `services` as a package. |
+| `backend/app/services/agent.py` | Builds a LangGraph agent that takes messages and returns one assistant reply. |
+| `backend/app/schemas/chat.py` | Chat request and non-streaming response shapes. |
+| `backend/app/api/chat.py` | A simple chat endpoint for this phase only. Full reply in one JSON body. |
+| `backend/app/core/config.py` | Adds `GROQ_API_KEY` and the Groq model name from settings. |
+| `backend/pyproject.toml` | Adds LangGraph, LangChain, and the Groq integration after you approve the packages. |
+
+**Docs to update:** `docs/api.md`, `docs/setup.md`, `README.md`, `PLAN.md`
+
+**How you will verify**
+
+1. Put `GROQ_API_KEY` in `backend/.env` (never in code).
+2. Call the temporary chat endpoint with a short question.
+3. Confirm a text reply comes back from Groq.
+4. Confirm the agent does not call search, RAG, or memory tools yet.
+
+---
+
+## Phase 4 — Streaming chat and saved messages
+
+**Status:** not started
+
+**Goal:** Stream the assistant reply to the client with SSE, and save both the user message and the assistant message in the database.
+
+**Files to create**
+
+| File | What it must achieve |
+| --- | --- |
+| `backend/app/api/chat.py` | Replace the Phase 3 JSON reply with an SSE stream. |
+| `backend/app/services/agent.py` | Yield tokens as they arrive. |
+| `backend/app/services/memory.py` | Load conversation history and save new messages. |
+| `backend/app/schemas/chat.py` | Match the SSE contract in `docs/api.md`. |
+
+**Docs to update:** `docs/api.md`, `docs/architecture.md`, `README.md`, `PLAN.md`
+
+**How you will verify**
+
+1. Create or reuse a conversation.
+2. Send a chat message and watch tokens arrive over time, not as one block.
+3. Reload that conversation from the conversations API and confirm both messages were saved.
+4. Send a follow-up question and confirm the agent can use the earlier messages as context.
+
+---
+
+## Phase 5 — Tools: Tavily search and memory recall
+
+**Status:** not started
+
+**Goal:** Let the agent choose to answer directly, search the web with Tavily, or recall matching messages from past conversations.
+
+**Files to create**
+
+| File | What it must achieve |
+| --- | --- |
+| `backend/app/services/tools.py` | Tavily search tool and memory-recall tool. Memory recall searches saved SQLite messages and returns matches. |
+| `backend/app/services/agent.py` | Give the agent those tools and let it loop until the answer is ready. |
+| `backend/app/core/config.py` | Adds `TAVILY_API_KEY`. |
+| `backend/pyproject.toml` | Adds Tavily after you approve the package. |
+
+**Docs to update:** `docs/architecture.md`, `docs/api.md`, `docs/setup.md`, `README.md`, `PLAN.md`
+
+**How you will verify**
+
+1. Ask a current-events question and confirm the agent can use Tavily.
+2. Save a fact in one conversation, start a new conversation, ask about that fact, and confirm memory recall can find it.
+3. Ask a simple question that needs no tool and confirm the agent can still answer directly.
+
+---
+
+## Phase 6 — Document upload and RAG
+
+**Status:** not started
+
+**Goal:** Upload PDF, TXT, or Markdown files. Parse, chunk, embed with Gemini `gemini-embedding-001`, store in ChromaDB, and let the agent retrieve matching chunks.
+
+**Files to create**
+
+| File | What it must achieve |
+| --- | --- |
+| `backend/app/api/documents.py` | Upload a document and list uploaded documents. |
+| `backend/app/schemas/document.py` | Upload and document-list shapes. |
+| `backend/app/services/rag.py` | Parse, chunk, embed, store, and retrieve. Reject files that are not PDF, TXT, or Markdown. |
+| `backend/app/services/tools.py` | Add the RAG document-search tool. |
+| `backend/app/services/agent.py` | Allow the RAG tool in the agent loop. |
+| `backend/app/core/config.py` | Adds `GOOGLE_API_KEY`, embedding model name, and Chroma path. |
+| `backend/pyproject.toml` | Adds ChromaDB, Gemini embeddings, and parsers after you approve the packages. |
+
+**Docs to update:** `docs/architecture.md`, `docs/api.md`, `docs/setup.md`, `README.md`, `PLAN.md`
+
+**How you will verify**
+
+1. Upload a short TXT or PDF that contains a unique fact.
+2. Ask a question that can only be answered from that file.
+3. Confirm the agent uses the document, not a guess.
+4. Upload a `.docx` or other unsupported type and confirm it is rejected with a clear error.
+
+---
+
+## Phase 7 — Next.js frontend
+
+**Status:** not started
+
+**Goal:** Build the chat UI: sidebar, chat window, and streaming display. No agent logic in Next.js. Live API wiring is Phase 8.
+
+**Files to create**
+
+| File | What it must achieve |
+| --- | --- |
+| `frontend/` Next.js app | App Router, TypeScript, Tailwind CSS, and shadcn/ui. |
+| `frontend/app/layout.tsx` | App shell and global styles. |
+| `frontend/app/page.tsx` | Main chat page. |
+| `frontend/components/sidebar.tsx` | Conversation list and a way to start a new chat. Empty list is allowed in this phase. |
+| `frontend/components/chat-window.tsx` | Message list and composer. |
+| `frontend/components/message-list.tsx` | Shows user and assistant messages, including tokens as they stream in a later phase. |
+| `frontend/lib/api.ts` | Client helpers that will call FastAPI. In this phase they may be unused or stubbed. |
+
+**Docs to update:** `README.md`, `docs/setup.md`, `PLAN.md`
+
+**How you will verify**
+
+1. Start the Next.js app.
+2. Confirm the sidebar and chat window render on desktop and mobile widths.
+3. Type a message in the composer and confirm the UI accepts it.
+4. Confirm there are no Next.js API routes for agent logic.
+
+---
+
+## Phase 8 — Connect frontend and backend
+
+**Status:** not started
+
+**Goal:** The browser talks only to FastAPI. Enable CORS. Match the API contract in `docs/api.md`. Sidebar loads real conversations. Chat streams real tokens.
+
+**Files to create or change**
+
+| File | What it must achieve |
+| --- | --- |
+| `backend/app/main.py` | CORS for the local frontend origin. |
+| `backend/app/core/config.py` | Allowed frontend origin from settings. |
+| `frontend/lib/api.ts` | Real calls for health, conversations, chat SSE, and document upload. |
+| `frontend/app/page.tsx` and chat components | Load history, send messages, and render the live stream. |
+| `frontend/.env.example` | `NEXT_PUBLIC_API_URL` only. |
+
+**Docs to update:** `docs/api.md`, `docs/setup.md`, `README.md`, `PLAN.md`
+
+**How you will verify**
+
+1. Run backend and frontend together.
+2. Create a chat from the UI, send a message, and watch tokens appear.
+3. Refresh the page, open the same conversation from the sidebar, and confirm history loads.
+4. Upload a document from the UI if the upload control exists, or confirm the API still works from `/docs`.
+
+---
+
+## Phase 9 — Polish
+
+**Status:** not started
+
+**Goal:** Clear errors, loading states, and empty states. The app should stay usable when the API is slow, down, or has no data yet.
+
+**Files to change**
+
+| File | What it must achieve |
+| --- | --- |
+| Frontend chat and sidebar components | Loading indicators, empty “no conversations yet”, and readable error messages. |
+| `backend/app/api/` routes | Consistent error payloads for missing keys, bad uploads, and unknown conversation IDs. |
+| `docs/api.md` | Document those error shapes. |
+
+**Docs to update:** `docs/api.md`, `docs/setup.md`, `README.md`, `PLAN.md`
+
+**How you will verify**
+
+1. Open the app with no conversations and confirm the empty state.
+2. Send a message and confirm a loading or streaming state.
+3. Stop the backend and confirm the UI shows an error, not a blank screen.
+4. Request a missing conversation ID and confirm a clear 404-style error.
+
+---
+
+## Phase 10 — Deployment
+
+**Status:** not started
+
+**Goal:** Backend on Render, frontend on Vercel. Free tiers only. Secrets stay in host environment settings, not in git.
+
+**Files to create**
+
+| File | What it must achieve |
+| --- | --- |
+| `backend/` deploy config required by Render | Starts FastAPI with the production command from `docs/setup.md`. |
+| Frontend deploy settings on Vercel | Builds the Next.js app and points `NEXT_PUBLIC_API_URL` at the Render URL. |
+| `backend/app/core/config.py` | Production CORS origin for the Vercel URL. |
+
+**Docs to update:** `README.md`, `docs/setup.md`, `PLAN.md`, `DECISIONS.md`
+
+**How you will verify**
+
+1. Open the Vercel URL.
+2. Confirm health works on the Render URL.
+3. Send a chat message from the live UI and confirm streaming and saved history.
+4. Confirm no API keys appear in the repo or in browser source beyond the public API URL.
