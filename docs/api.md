@@ -1,6 +1,6 @@
 # API
 
-Phase 1 health is live. Later endpoints are still the planned contract until their `PLAN.md` phase lands.
+Phase 1 health and Phase 2 conversations are live. Later endpoints are still the planned contract until their `PLAN.md` phase lands.
 
 Base URL (local): `http://127.0.0.1:8000`
 
@@ -20,7 +20,7 @@ Response:
 
 ## Conversations
 
-Available from Phase 2.
+Live from Phase 2.
 
 `GET /conversations`
 
@@ -28,11 +28,11 @@ Returns conversations for `user_id = "local"`, newest first.
 
 `POST /conversations`
 
-Creates an empty conversation. Response includes `id`, `title`, `user_id`, and timestamps.
+Creates an empty conversation. The body may be empty, or `{ "title": "optional title" }`. If title is missing, it is `"New chat"`. Response includes `id`, `title`, `user_id`, and timestamps. `user_id` is always `"local"` in this phase.
 
 `GET /conversations/{id}`
 
-Returns one conversation and its messages. Unknown IDs return an error.
+Returns one conversation and its `messages` list. A new conversation has an empty list. Unknown IDs return `404` with `{ "detail": "Conversation not found" }`.
 
 ## Chat
 

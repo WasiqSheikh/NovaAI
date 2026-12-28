@@ -48,6 +48,12 @@
 
 **Reason:** These are the usual local defaults for FastAPI and Next.js, and they keep CORS simple in Phase 8.
 
+## 2026-12-28 — Phase 2 packages
+
+**Decision:** Phase 2 adds only `sqlalchemy`.
+
+**Reason:** You approved that package. SQLite support is already in Python, so no extra database driver is needed for this phase.
+
 ## 2026-12-28 — Phase 1 packages
 
 **Decision:** Phase 1 adds only `fastapi[standard]` and `pydantic-settings`. `python-dotenv` is not listed as a direct dependency.

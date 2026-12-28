@@ -39,7 +39,7 @@ Status values: `not started` · `in progress` · `done`
 
 ## Phase 2 — Database and memory
 
-**Status:** not started
+**Status:** done
 
 **Goal:** Save conversations and messages in SQLite with SQLAlchemy. Support one local user now, without blocking a future login.
 
@@ -54,6 +54,8 @@ Status values: `not started` · `in progress` · `done`
 | `backend/app/schemas/conversation.py` | Request and response shapes for conversations and messages. |
 | `backend/app/api/conversations.py` | List conversations, create one, and load messages for one conversation. |
 | `backend/app/main.py` | Include the conversations router and create tables on startup. |
+| `backend/app/core/config.py` | Loads `DATABASE_URL` from `.env`. |
+| `backend/.env.example` | Adds `DATABASE_URL=sqlite:///./novaai.db`. |
 
 **Docs to update:** `docs/architecture.md` (only if a detail changed), `docs/api.md`, `docs/setup.md`, `README.md`, `PLAN.md`, `DECISIONS.md` if a new choice appears
 

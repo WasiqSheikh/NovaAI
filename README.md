@@ -4,7 +4,7 @@ NovaAI is a learning project: a chat app with an agent that can reply, search th
 
 ## Current status
 
-Phase 1 is done. The backend starts and answers `GET /health`. Later phases follow `PLAN.md`, one at a time.
+Phase 2 is done. The backend stores conversations in SQLite and exposes conversation endpoints. Later phases follow `PLAN.md`, one at a time.
 
 ## Stack
 
@@ -27,6 +27,10 @@ uv run fastapi dev app/main.py --host 127.0.0.1 --port 8000
 ```
 
 Health check: [http://127.0.0.1:8000/health](http://127.0.0.1:8000/health)
+
+API docs: [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)
+
+The SQLite file `backend/novaai.db` is created on first start and is gitignored.
 
 ## How it works
 

@@ -5,3 +5,5 @@ node_modules
 .next
 chroma_db
 *.db
+*.db-wal
+*.db-shm

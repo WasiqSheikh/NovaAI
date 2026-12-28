@@ -1,6 +1,6 @@
 # Setup
 
-Phase 1 backend commands are real. Later sections stay as targets until that phase lands.
+Phase 1 and Phase 2 backend commands are real. Later sections stay as targets until that phase lands.
 
 ## Requirements
 
@@ -16,10 +16,11 @@ Never put real keys in code, docs, or git.
 
 ## Environment files
 
-Backend (`backend/.env`). Phase 1 only needs:
+Backend (`backend/.env`). Phase 2 needs:
 
 ```
 APP_NAME=NovaAI
+DATABASE_URL=sqlite:///./novaai.db
 ```
 
 Later phases will add:
@@ -30,7 +31,6 @@ GROQ_MODEL=openai/gpt-oss-120b
 GOOGLE_API_KEY=
 GEMINI_EMBEDDING_MODEL=gemini-embedding-001
 TAVILY_API_KEY=
-DATABASE_URL=sqlite:///./novaai.db
 CHROMA_PATH=./chroma_db
 CORS_ORIGINS=http://127.0.0.1:3000
 ```
@@ -61,6 +61,8 @@ Health check: open `http://127.0.0.1:8000/health`. The response must be:
 ```json
 { "status": "ok" }
 ```
+
+Conversation check: open `http://127.0.0.1:8000/docs`, create a conversation, list it, then restart the server and confirm it is still there. The database file is `backend/novaai.db`. It must stay gitignored.
 
 ## Frontend (from Phase 7)
 

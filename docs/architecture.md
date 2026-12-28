@@ -9,6 +9,8 @@ Memory recall is a keyword search over past conversations. It skips the current 
 Agent loops until the answer is ready.
 Tokens stream back to the UI via SSE.
 Conversation is saved in SQLite via SQLAlchemy.
+Each conversation has `user_id`, which defaults to `"local"` until login exists.
+`DATABASE_URL` comes from `.env`. The SQLite file is gitignored.
 
 Document upload flow:
 Upload -> parse -> chunk -> embed (Gemini) -> store in ChromaDB.
