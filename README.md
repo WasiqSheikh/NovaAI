@@ -4,7 +4,7 @@ NovaAI is a learning project: a chat app with an agent that can reply, search th
 
 ## Current status
 
-Phase 4 is done. `POST /chat` streams tokens with SSE and saves conversation messages in SQLite. Later phases follow `PLAN.md`, one at a time.
+Phase 5 is done. The agent can answer directly, search the web with Tavily, or recall past conversations. Later phases follow `PLAN.md`, one at a time.
 
 ## Stack
 
@@ -30,7 +30,7 @@ Health check: [http://127.0.0.1:8000/health](http://127.0.0.1:8000/health)
 
 API docs: [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)
 
-Add `GROQ_API_KEY` to `backend/.env` before testing chat. Restart the server after changing `.env`.
+Add `GROQ_API_KEY` and `TAVILY_API_KEY` to `backend/.env` before testing chat and web search. Restart the server after changing `.env`.
 
 The SQLite file `backend/novaai.db` is created on first start and is gitignored.
 

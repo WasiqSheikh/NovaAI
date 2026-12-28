@@ -1,18 +1,22 @@
 from collections.abc import Iterator
 
-from langchain.messages import AIMessage, HumanMessage, SystemMessage
+from langchain.messages import AIMessage, AIMessageChunk, HumanMessage, SystemMessage
 from langchain_groq import ChatGroq
-from langgraph.graph import END, START, MessagesState, StateGraph
+from langgraph.graph import START, MessagesState, StateGraph
+from langgraph.prebuilt import ToolNode, tools_condition
 
 from app.core.config import settings
+from app.services.tools import build_tools
 
 SYSTEM_PROMPT = (
     "You are Nova AI, a helpful assistant. "
-    "Later you will get web search and document tools. "
-    "For now, answer from the conversation only."
+    "Search the web when the user asks for current or time-sensitive information. "
+    "Use memory recall when the user refers to past conversations. "
+    "Otherwise answer directly and do not call a tool. "
+    "Document search is not available yet."
 )
 
-_agents: dict[str, object] = {}
+_llms: dict[str, ChatGroq] = {}
 
 
 def resolve_model(requested: str | None) -> str:
@@ -21,28 +25,31 @@ def resolve_model(requested: str | None) -> str:
     return settings.groq_model
 
 
-def _build_agent(model_name: str):
-    llm = ChatGroq(
-        model=model_name,
-        api_key=settings.groq_api_key,
-        temperature=0,
-    )
+def _get_llm(model_name: str) -> ChatGroq:
+    if model_name not in _llms:
+        _llms[model_name] = ChatGroq(
+            model=model_name,
+            api_key=settings.groq_api_key,
+            temperature=0,
+        )
+    return _llms[model_name]
+
+
+def _build_agent(model_name: str, conversation_id: str):
+    tools = build_tools(conversation_id)
+    llm_with_tools = _get_llm(model_name).bind_tools(tools)
 
     def chat_node(state: MessagesState):
-        reply = llm.invoke(state["messages"])
+        reply = llm_with_tools.invoke(state["messages"])
         return {"messages": [reply]}
 
     graph = StateGraph(MessagesState)
     graph.add_node("chat", chat_node)
+    graph.add_node("tools", ToolNode(tools))
     graph.add_edge(START, "chat")
-    graph.add_edge("chat", END)
+    graph.add_conditional_edges("chat", tools_condition)
+    graph.add_edge("tools", "chat")
     return graph.compile()
-
-
-def get_agent(model_name: str):
-    if model_name not in _agents:
-        _agents[model_name] = _build_agent(model_name)
-    return _agents[model_name]
 
 
 def build_messages(
@@ -70,8 +77,9 @@ def stream_agent(
     history: list[HumanMessage | AIMessage],
     user_message: str,
     model_name: str,
+    conversation_id: str,
 ) -> Iterator[str]:
-    agent = get_agent(model_name)
+    agent = _build_agent(model_name, conversation_id)
     messages = build_messages(history, user_message)
     for chunk in agent.stream(
         {"messages": messages},
@@ -80,7 +88,13 @@ def stream_agent(
     ):
         if chunk["type"] != "messages":
             continue
-        message_chunk, _metadata = chunk["data"]
+        message_chunk, metadata = chunk["data"]
+        if metadata.get("langgraph_node") != "chat":
+            continue
+        if not isinstance(message_chunk, (AIMessage, AIMessageChunk)):
+            continue
+        if getattr(message_chunk, "tool_call_chunks", None) or getattr(message_chunk, "tool_calls", None):
+            continue
         text = _chunk_text(message_chunk.content)
         if text:
             yield text

@@ -1,8 +1,9 @@
 from langchain.messages import AIMessage, HumanMessage
-from sqlalchemy import select
+from sqlalchemy import or_, select
 from sqlalchemy.orm import Session, selectinload
 
 from app.db.models import Conversation, Message
+from app.db.session import SessionLocal
 
 DEFAULT_TITLE = "New chat"
 TITLE_MAX_LENGTH = 60
@@ -52,3 +53,37 @@ def save_message(db: Session, conversation: Conversation, role: str, content: st
     db.commit()
     db.refresh(message)
     return message
+
+
+def search_past_messages(
+    conversation_id: str,
+    query: str,
+    limit: int = 5,
+) -> list[dict[str, str]]:
+    keywords = [part.strip() for part in query.replace(",", " ").split() if len(part.strip()) >= 2]
+    if not keywords:
+        return []
+
+    db = SessionLocal()
+    try:
+        stmt = (
+            select(Message, Conversation)
+            .join(Conversation)
+            .where(Conversation.user_id == "local")
+            .where(Message.conversation_id != conversation_id)
+            .where(or_(*[Message.content.ilike(f"%{word}%") for word in keywords]))
+            .order_by(Message.created_at.desc())
+            .limit(limit)
+        )
+        rows = db.execute(stmt).all()
+        return [
+            {
+                "title": conversation.title,
+                "date": message.created_at.date().isoformat(),
+                "role": message.role,
+                "content": message.content,
+            }
+            for message, conversation in rows
+        ]
+    finally:
+        db.close()

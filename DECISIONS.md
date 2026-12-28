@@ -1,5 +1,11 @@
 # Decisions
 
+## 2026-12-28 — Phase 5 packages and tools
+
+**Decision:** Phase 5 adds `langchain-tavily`. The agent binds `web_search` and `recall_past_conversations`, then loops with LangGraph `ToolNode` until the final answer. Tool results are not saved as chat messages.
+
+**Reason:** You approved `langchain-tavily`. Current LangChain docs use that package for Tavily search. Current LangGraph docs still use `bind_tools`, `ToolNode`, and `tools_condition` for a custom agent loop. Memory recall stays a SQLite keyword search, as already decided.
+
 ## 2026-12-28 — Project name is NovaAI
 
 **Decision:** Docs and UI use the name NovaAI.

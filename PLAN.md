@@ -129,7 +129,7 @@ Status values: `not started` · `in progress` · `done`
 
 ## Phase 5 — Tools: Tavily search and memory recall
 
-**Status:** not started
+**Status:** done
 
 **Goal:** Let the agent choose to answer directly, search the web with Tavily, or recall matching messages from past conversations. Memory recall is a keyword search over past conversations. It excludes the current conversation and returns at most 5 messages, each with conversation title and date.
 

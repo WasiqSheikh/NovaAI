@@ -36,7 +36,7 @@ def chat(payload: ChatRequest) -> Iterable[ServerSentEvent]:
 
         parts: list[str] = []
         try:
-            for text in stream_agent(history, payload.message, model_name):
+            for text in stream_agent(history, payload.message, model_name, conversation.id):
                 parts.append(text)
                 yield ServerSentEvent(event="token", data=TokenEvent(text=text))
 

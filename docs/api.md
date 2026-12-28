@@ -1,6 +1,6 @@
 # API
 
-Phase 1 health, Phase 2 conversations, and Phase 4 SSE chat are live. Later endpoints are still the planned contract until their `PLAN.md` phase lands.
+Phase 1 health, Phase 2 conversations, Phase 4 SSE chat, and Phase 5 agent tools are live. Later endpoints are still the planned contract until their `PLAN.md` phase lands.
 
 Base URL (local): `http://127.0.0.1:8000`
 
@@ -36,7 +36,9 @@ Returns one conversation and its `messages` list. A new conversation has an empt
 
 ## Chat
 
-Live from Phase 4. `POST /chat` returns an SSE stream. The Phase 3 JSON reply is gone.
+Live from Phase 4, with Phase 5 tools. `POST /chat` returns an SSE stream. The Phase 3 JSON reply is gone.
+
+The agent may answer directly, call Tavily web search, or call memory recall. The client still receives only `token`, `done`, and `error` events. Tool results are not streamed as chat messages and are not saved in SQLite. The saved assistant message is the final reply only.
 
 The chat request may include an optional `model` field.
 
