@@ -1,10 +1,12 @@
 "use client"
 
 import { useMemo, useState } from "react"
+import { useLocale, useTranslations } from "next-intl"
 
 import { ChatSidebar } from "@/components/sidebar"
 import { ChatWindow } from "@/components/chat-window"
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar"
+import { getLocaleDirection } from "@/i18n/routing"
 import { MOCK_ASSISTANT_REPLY, MOCK_CONVERSATIONS } from "@/lib/mock-data"
 import { DEFAULT_MODEL, type ChatModel } from "@/lib/models"
 import type { ChatMessage, Conversation } from "@/lib/types"
@@ -15,6 +17,9 @@ function titleFromMessage(message: string) {
 }
 
 export function ChatApp() {
+  const t = useTranslations("App")
+  const locale = useLocale()
+  const direction = getLocaleDirection(locale)
   const [conversations, setConversations] = useState<Conversation[]>(MOCK_CONVERSATIONS)
   const [activeId, setActiveId] = useState<string | null>(null)
   const [draft, setDraft] = useState("")
@@ -107,10 +112,12 @@ export function ChatApp() {
         activeId={activeId}
         onSelect={setActiveId}
         onNewChat={startNewChat}
+        side={direction === "rtl" ? "right" : "left"}
+        dir={direction}
       />
       <SidebarInset className="min-h-svh">
         <ChatWindow
-          title={activeConversation?.title ?? "New chat"}
+          title={activeConversation?.title ?? t("newChat")}
           messages={activeConversation?.messages ?? []}
           draft={draft}
           onDraftChange={setDraft}

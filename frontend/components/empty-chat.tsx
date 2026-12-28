@@ -1,6 +1,13 @@
 "use client"
 
-import { SparklesIcon } from "lucide-react"
+import Image from "next/image"
+import {
+  CodeIcon,
+  FileTextIcon,
+  GlobeIcon,
+  HistoryIcon,
+} from "lucide-react"
+import { useTranslations } from "next-intl"
 
 import { Button } from "@/components/ui/button"
 import {
@@ -11,37 +18,75 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@/components/ui/empty"
-import { SUGGESTION_PROMPTS } from "@/lib/mock-data"
+
+const SUGGESTIONS = [
+  {
+    icon: GlobeIcon,
+    titleKey: "webSearchTitle",
+    promptKey: "webSearchPrompt",
+  },
+  {
+    icon: FileTextIcon,
+    titleKey: "documentTitle",
+    promptKey: "documentPrompt",
+  },
+  {
+    icon: CodeIcon,
+    titleKey: "codeTitle",
+    promptKey: "codePrompt",
+  },
+  {
+    icon: HistoryIcon,
+    titleKey: "memoryTitle",
+    promptKey: "memoryPrompt",
+  },
+] as const
 
 export function EmptyChat({
   onSuggestion,
 }: {
   onSuggestion: (prompt: string) => void
 }) {
+  const t = useTranslations("Empty")
+  const app = useTranslations("App")
+
   return (
     <Empty className="border-0">
-      <EmptyHeader>
-        <EmptyMedia variant="icon">
-          <SparklesIcon />
+      <EmptyHeader className="max-w-lg">
+        <EmptyMedia>
+          <Image
+            src="/logo.png"
+            alt={app("logoAlt")}
+            width={72}
+            height={72}
+            className="size-18 rounded-2xl"
+          />
         </EmptyMedia>
-        <EmptyTitle>How can I help you today?</EmptyTitle>
-        <EmptyDescription>
-          Ask a question, pick a sample chat, or try one of these prompts.
-        </EmptyDescription>
+        <EmptyTitle>{t("title")}</EmptyTitle>
+        <EmptyDescription>{t("description")}</EmptyDescription>
       </EmptyHeader>
-      <EmptyContent className="w-full max-w-lg">
-        <div className="flex flex-col gap-2">
-          {SUGGESTION_PROMPTS.map((prompt) => (
-            <Button
-              key={prompt}
-              type="button"
-              variant="outline"
-              className="h-auto justify-start whitespace-normal py-2 text-left"
-              onClick={() => onSuggestion(prompt)}
-            >
-              {prompt}
-            </Button>
-          ))}
+      <EmptyContent className="w-full max-w-2xl">
+        <div className="grid w-full grid-cols-1 gap-3 sm:grid-cols-2">
+          {SUGGESTIONS.map((suggestion) => {
+            const Icon = suggestion.icon
+            const prompt = t(suggestion.promptKey)
+
+            return (
+              <Button
+                key={suggestion.titleKey}
+                type="button"
+                variant="outline"
+                className="h-auto items-start justify-start gap-3 whitespace-normal px-3 py-3 text-start"
+                onClick={() => onSuggestion(prompt)}
+              >
+                <Icon className="mt-0.5 size-4 text-primary" />
+                <span className="flex min-w-0 flex-col gap-1">
+                  <span className="font-medium">{t(suggestion.titleKey)}</span>
+                  <span className="text-xs text-muted-foreground">{prompt}</span>
+                </span>
+              </Button>
+            )
+          })}
         </div>
       </EmptyContent>
     </Empty>

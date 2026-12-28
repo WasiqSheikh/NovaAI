@@ -1,10 +1,14 @@
 "use client"
 
+import { useTranslations } from "next-intl"
+
+import { CopyMessageButton } from "@/components/copy-message-button"
 import { MarkdownMessage } from "@/components/markdown-message"
 import { Bubble, BubbleContent } from "@/components/ui/bubble"
 import {
   Message,
   MessageContent,
+  MessageFooter,
   MessageHeader,
 } from "@/components/ui/message"
 import {
@@ -18,6 +22,8 @@ import {
 import type { ChatMessage } from "@/lib/types"
 
 export function MessageList({ messages }: { messages: ChatMessage[] }) {
+  const t = useTranslations("App")
+
   return (
     <MessageScrollerProvider>
       <MessageScroller className="flex-1">
@@ -32,11 +38,11 @@ export function MessageList({ messages }: { messages: ChatMessage[] }) {
                 <Message align={message.role === "user" ? "end" : "start"}>
                   <MessageContent>
                     <MessageHeader>
-                      {message.role === "user" ? "You" : "NovaAI"}
+                      {message.role === "user" ? t("you") : t("assistant")}
                     </MessageHeader>
                     {message.role === "user" ? (
                       <Bubble align="end" variant="secondary">
-                        <BubbleContent>{message.content}</BubbleContent>
+                        <BubbleContent dir="auto">{message.content}</BubbleContent>
                       </Bubble>
                     ) : (
                       <Bubble variant="ghost" className="max-w-full">
@@ -45,6 +51,11 @@ export function MessageList({ messages }: { messages: ChatMessage[] }) {
                         </BubbleContent>
                       </Bubble>
                     )}
+                    {message.role === "assistant" ? (
+                      <MessageFooter>
+                        <CopyMessageButton value={message.content} />
+                      </MessageFooter>
+                    ) : null}
                   </MessageContent>
                 </Message>
               </MessageScrollerItem>

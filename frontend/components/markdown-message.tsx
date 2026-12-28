@@ -3,6 +3,7 @@
 import type { Components } from "react-markdown"
 import ReactMarkdown from "react-markdown"
 import remarkGfm from "remark-gfm"
+import { useTranslations } from "next-intl"
 
 import {
   CodeBlock,
@@ -18,11 +19,12 @@ function HighlightedCode({
   language: string
   value: string
 }) {
+  const t = useTranslations("Messages")
   const lines = useHighlightedCode(value, language)
 
   return (
-    <CodeBlock className="my-3">
-      <CodeBlockCopyButton value={value} />
+    <CodeBlock className="my-3" dir="ltr">
+      <CodeBlockCopyButton value={value} aria-label={t("copy")} />
       <CodeBlockContent>
         {lines.map((line, index) => (
           <span key={index} className="block">
@@ -57,7 +59,12 @@ const components: Components = {
   },
   a({ href, children }) {
     return (
-      <a href={href} className="underline underline-offset-2" target="_blank" rel="noreferrer">
+      <a
+        href={href}
+        className="text-primary underline underline-offset-2"
+        target="_blank"
+        rel="noreferrer"
+      >
         {children}
       </a>
     )
@@ -66,7 +73,7 @@ const components: Components = {
 
 export function MarkdownMessage({ content }: { content: string }) {
   return (
-    <div className="markdown-body text-sm leading-7">
+    <div className="markdown-body text-sm leading-7" dir="auto">
       <ReactMarkdown remarkPlugins={[remarkGfm]} components={components}>
         {content}
       </ReactMarkdown>

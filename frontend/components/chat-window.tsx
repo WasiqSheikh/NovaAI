@@ -36,7 +36,9 @@ export function ChatWindow({
     <div className="flex min-h-0 flex-1 flex-col">
       <header className="flex h-12 items-center gap-2 border-b px-3">
         <SidebarTrigger />
-        <h1 className="truncate text-sm font-medium">{title}</h1>
+        <h1 className="truncate text-sm font-medium" dir="auto">
+          {title}
+        </h1>
       </header>
       <div className="flex min-h-0 flex-1 flex-col">
         {messages.length === 0 ? (

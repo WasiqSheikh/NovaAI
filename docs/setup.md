@@ -1,6 +1,6 @@
 # Setup
 
-Phase 1 through Phase 7 commands are real. Later sections stay as targets until that phase lands.
+Phase 1 through Phase 7.5 commands are real. Later sections stay as targets until that phase lands.
 
 ## Requirements
 
@@ -79,9 +79,11 @@ npm install
 npm run dev -- --hostname 127.0.0.1 --port 3000
 ```
 
-Local URL: `http://127.0.0.1:3000`.
+Local URL: `http://127.0.0.1:3000`. English is the default. Switch to Roman Urdu from the sidebar. The URL stays the same, and the choice is stored in the `NEXT_LOCALE` cookie.
 
-This phase uses mock conversations and mock replies. Confirm the sidebar, empty-state prompts, composer, document button, and model selector. The default model is `openai/gpt-oss-120b`. The UI must not call FastAPI yet.
+This phase uses mock conversations and mock replies. Confirm the sidebar, empty-state cards, composer, document button, and model selector. The default model is `openai/gpt-oss-120b`. The UI must not call FastAPI yet.
+
+From Phase 7.5, check light/dark/system theme, English and Roman Urdu on the same URL, left-to-right layout, the logo in the sidebar, empty state, and browser tab, and the disclaimer `Nova AI can make mistakes. Check important info.` The Next.js development indicator is hidden with `devIndicators: false`.
 
 ## Run both (from Phase 8)
 

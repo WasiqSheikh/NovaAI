@@ -4,7 +4,7 @@ NovaAI is a learning project: a chat app with an agent that can reply, search th
 
 ## Current status
 
-Phase 7 is in progress. The backend from Phases 1–6 is done. The chat UI is ready with local mock data only. Live API wiring stays in Phase 8.
+Phases 1 through 7.5 are done. The backend is ready. The chat UI uses local mock data, with theme, English and Roman Urdu, and the final logo. Live API wiring stays in Phase 8.
 
 ## Stack
 
@@ -34,7 +34,7 @@ npm install
 npm run dev -- --hostname 127.0.0.1 --port 3000
 ```
 
-Open [http://127.0.0.1:3000](http://127.0.0.1:3000). Phase 7 does not call the backend.
+Open [http://127.0.0.1:3000](http://127.0.0.1:3000). The language switcher keeps the same URL and remembers English or Roman Urdu in a cookie. The frontend does not call the backend yet.
 
 Health check: [http://127.0.0.1:8000/health](http://127.0.0.1:8000/health)
 
@@ -48,7 +48,7 @@ The SQLite file `backend/novaai.db` is created on first start and is gitignored.
 
 The Next.js UI talks only to FastAPI. FastAPI runs a LangGraph agent. The agent answers directly or calls a tool. Tokens stream back to the UI. Conversations are saved in SQLite.
 
-From Phase 7, the chat UI will have a model selector. From Phase 8, every chat request sends the selected Groq model. The Gemini key is used only for embeddings.
+From Phase 7, the chat UI has a model selector. From Phase 7.5, it also has light/dark theme, English and Roman Urdu, and the NovaAI logo. From Phase 8, every chat request sends the selected Groq model. The Gemini key is used only for embeddings.
 
 There is no login. Every conversation uses `user_id = "local"` so real accounts can be added later without redesigning the database.
 

@@ -184,7 +184,7 @@ Status values: `not started` · `in progress` · `done`
 
 ## Phase 7 — Next.js frontend
 
-**Status:** in progress
+**Status:** done
 
 **Goal:** Build the chat UI: sidebar, chat window, streaming display, and a model selector dropdown. No agent logic in Next.js. Live API wiring is Phase 8.
 
@@ -193,8 +193,8 @@ Status values: `not started` · `in progress` · `done`
 | File | What it must achieve |
 | --- | --- |
 | `frontend/` Next.js app | App Router, TypeScript, Tailwind CSS, and shadcn/ui. |
-| `frontend/app/layout.tsx` | App shell and global styles. |
-| `frontend/app/page.tsx` | Main chat page. |
+| `frontend/app/[locale]/layout.tsx` | App shell and global styles. |
+| `frontend/app/[locale]/page.tsx` | Main chat page. |
 | `frontend/components/sidebar.tsx` | Conversation list and a way to start a new chat. Empty list is allowed in this phase. |
 | `frontend/components/chat-window.tsx` | Message list, composer, and model selector dropdown. |
 | `frontend/components/model-selector.tsx` | Dropdown of the three allowed Groq chat models. Default is `openai/gpt-oss-120b`. |
@@ -202,7 +202,7 @@ Status values: `not started` · `in progress` · `done`
 | `frontend/lib/api.ts` | Client helpers that will call FastAPI. In this phase they may be unused or stubbed. |
 | `frontend/components/composer.tsx` | Message box, send button, upload button, and model selector. |
 | `frontend/components/document-upload.tsx` | File picker UI only. No upload request yet. |
-| `frontend/lib/mock-data.ts` | Local sample chats and suggestion prompts. |
+| `frontend/lib/mock-data.ts` | Local sample chats. Suggestion cards live in message files from Phase 7.5. |
 
 **Docs to update:** `README.md`, `docs/setup.md`, `PLAN.md`
 
@@ -213,6 +213,40 @@ Status values: `not started` · `in progress` · `done`
 3. Type a message in the composer and confirm the UI accepts it.
 4. Open the model selector and confirm the three allowed models are listed, with `openai/gpt-oss-120b` as the default.
 5. Confirm there are no Next.js API routes for agent logic.
+
+---
+
+## Phase 7.5 — Theme, localization, and design polish
+
+**Status:** done
+
+**Goal:** Polish the Phase 7 chat UI before API wiring. Add light/dark theme, English and Roman Urdu localization, the final logo, and a portfolio-matched palette. Keep mock data. No API calls yet. Roman Urdu uses Latin letters and stays left-to-right.
+
+**Files to create or change**
+
+| File | What it must achieve |
+| --- | --- |
+| `frontend/components/theme-provider.tsx` | `next-themes` provider. Dark is the default. |
+| `frontend/components/theme-toggle.tsx` | Light, dark, and system theme control in the sidebar footer. |
+| `frontend/messages/en.json` and `frontend/messages/ur.json` | All UI strings. Roman Urdu uses Latin letters. No hardcoded English left in components. |
+| `frontend/i18n/` and `frontend/proxy.ts` | `next-intl` with no public locale prefix. Language is stored in the `NEXT_LOCALE` cookie. |
+| `frontend/app/[locale]/layout.tsx` and `page.tsx` | Locale layout and root html. Both locales use `dir="ltr"`. The public URL stays `/`. |
+| `frontend/components/language-switcher.tsx` | Language control in the sidebar footer. |
+| `frontend/public/logo.png` | Final logo. Do not generate or draw another logo. |
+| `frontend/app/icon.png` | Same logo file, used as the browser tab icon. |
+| Sidebar, empty state, composer, messages | Logo, copy button, 2-column suggestion cards, and the new disclaimer. |
+| `frontend/app/globals.css` | Near-black / charcoal dark mode, warm off-white light mode, orange accent. No purple, no blue. |
+
+**Docs to update:** `README.md`, `docs/setup.md`, `docs/architecture.md`, `DECISIONS.md`, `PLAN.md`
+
+**How you will verify**
+
+1. Toggle light, dark, and system. Dark is the first-load default. Code blocks stay readable in both themes.
+2. Open `/` and switch between English and Roman Urdu. The URL stays `/`. Chat message text stays as written.
+3. Confirm `dir="ltr"` and that the sidebar stays on the left.
+4. Confirm the logo in the sidebar, empty state, and browser tab.
+5. Confirm the composer disclaimer is `Nova AI can make mistakes. Check important info.`
+6. Confirm mock data still works and the UI still makes no API calls.
 
 ---
 
@@ -229,7 +263,7 @@ Status values: `not started` · `in progress` · `done`
 | `backend/app/main.py` | CORS for the local frontend origin. |
 | `backend/app/core/config.py` | Allowed frontend origin from settings. |
 | `frontend/lib/api.ts` | Real calls for health, conversations, chat SSE, and document upload. Chat requests include the selected `model`. |
-| `frontend/app/page.tsx` and chat components | Load history, send messages, render the live stream, send the selected model, and show a required document upload control. |
+| `frontend/app/[locale]/page.tsx` and chat components | Load history, send messages, render the live stream, send the selected model, and show a required document upload control. |
 | `frontend/components/document-upload.tsx` | Upload PDF, TXT, or Markdown to FastAPI and show success or a clear error. |
 | `frontend/.env.example` | `NEXT_PUBLIC_API_URL` only. |
 

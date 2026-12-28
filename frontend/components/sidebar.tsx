@@ -1,11 +1,16 @@
 "use client"
 
+import Image from "next/image"
 import { MessageSquareIcon, PlusIcon } from "lucide-react"
+import { useTranslations } from "next-intl"
 
+import { LanguageSwitcher } from "@/components/language-switcher"
+import { ThemeToggle } from "@/components/theme-toggle"
 import { Button } from "@/components/ui/button"
 import {
   Sidebar,
   SidebarContent,
+  SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
   SidebarGroupLabel,
@@ -22,28 +27,48 @@ export function ChatSidebar({
   activeId,
   onSelect,
   onNewChat,
+  side,
+  dir,
 }: {
   conversations: Conversation[]
   activeId: string | null
   onSelect: (id: string) => void
   onNewChat: () => void
+  side: "left" | "right"
+  dir: "ltr" | "rtl"
 }) {
+  const t = useTranslations("App")
+
   return (
-    <Sidebar>
+    <Sidebar side={side} dir={dir}>
       <SidebarHeader className="gap-3 p-3">
-        <div className="px-1 text-sm font-semibold tracking-tight">NovaAI</div>
-        <Button type="button" className="w-full justify-start" onClick={onNewChat}>
+        <div className="flex items-center gap-2 px-1">
+          <Image
+            src="/logo.png"
+            alt={t("logoAlt")}
+            width={28}
+            height={28}
+            className="size-7 rounded-md"
+          />
+          <span className="text-sm font-semibold tracking-tight">{t("name")}</span>
+        </div>
+        <Button
+          type="button"
+          variant="outline"
+          className="w-full justify-start"
+          onClick={onNewChat}
+        >
           <PlusIcon />
-          New chat
+          {t("newChat")}
         </Button>
       </SidebarHeader>
       <SidebarContent>
         <SidebarGroup>
-          <SidebarGroupLabel>Chats</SidebarGroupLabel>
+          <SidebarGroupLabel>{t("chats")}</SidebarGroupLabel>
           <SidebarGroupContent>
             {conversations.length === 0 ? (
               <p className="px-2 py-1 text-xs text-muted-foreground">
-                No conversations yet
+                {t("noConversations")}
               </p>
             ) : (
               <SidebarMenu>
@@ -55,7 +80,7 @@ export function ChatSidebar({
                       onClick={() => onSelect(conversation.id)}
                     >
                       <MessageSquareIcon />
-                      <span>{conversation.title}</span>
+                      <span dir="auto">{conversation.title}</span>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                 ))}
@@ -64,6 +89,10 @@ export function ChatSidebar({
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
+      <SidebarFooter className="gap-2 p-3">
+        <ThemeToggle />
+        <LanguageSwitcher />
+      </SidebarFooter>
       <SidebarRail />
     </Sidebar>
   )

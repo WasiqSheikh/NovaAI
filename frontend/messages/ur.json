@@ -1,0 +1,60 @@
+{
+  "Metadata": {
+    "title": "NovaAI",
+    "description": "NovaAI ke saath chat karein."
+  },
+  "App": {
+    "name": "NovaAI",
+    "logoAlt": "NovaAI logo",
+    "newChat": "Nayi chat",
+    "chats": "Chats",
+    "noConversations": "Abhi koi conversation nahi",
+    "you": "Aap",
+    "assistant": "NovaAI",
+    "toggleSidebar": "Sidebar dikhayein ya chhupayein",
+    "close": "Band karein",
+    "sidebarTitle": "Sidebar",
+    "sidebarDescription": "Conversation list aur chat controls."
+  },
+  "Empty": {
+    "title": "Aaj main aap ki kya madad kar sakta hoon?",
+    "description": "Ek sawal poochein, sample chat kholein, ya in mein se ek suggestion try karein.",
+    "webSearchTitle": "Web search",
+    "webSearchPrompt": "AI agents ke baare mein taaza khabrein web par search karein",
+    "documentTitle": "Document ka sawal",
+    "documentPrompt": "Meri uploaded document main result ke baare mein kya kehti hai?",
+    "codeTitle": "Code mein madad",
+    "codePrompt": "Ek Python function likhein jo string ko reverse kar de",
+    "memoryTitle": "Memory",
+    "memoryPrompt": "Maine pichli conversation mein aap ko kya bataya tha?"
+  },
+  "Composer": {
+    "placeholder": "NovaAI ko message likhein",
+    "send": "Message bhejein",
+    "disclaimer": "Nova AI ghalti kar sakta hai. Aham maloomat check karein."
+  },
+  "Upload": {
+    "choose": "Document choose karein",
+    "remove": "Selected document hataein"
+  },
+  "Model": {
+    "label": "Chat model"
+  },
+  "Messages": {
+    "copy": "Copy",
+    "copied": "Copy ho gaya",
+    "scrollToEnd": "Aakhir tak jayein",
+    "scrollToStart": "Shuru tak jayein"
+  },
+  "Theme": {
+    "label": "Theme",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System"
+  },
+  "Language": {
+    "label": "Zaban",
+    "en": "English",
+    "ur": "Roman Urdu"
+  }
+}

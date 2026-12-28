@@ -1,6 +1,7 @@
 "use client"
 
 import { PaperclipIcon, XIcon } from "lucide-react"
+import { useTranslations } from "next-intl"
 
 import { Button } from "@/components/ui/button"
 
@@ -13,6 +14,8 @@ export function DocumentUpload({
   fileName: string | null
   onFileNameChange: (name: string | null) => void
 }) {
+  const t = useTranslations("Upload")
+
   return (
     <div className="flex min-w-0 items-center gap-1">
       <input
@@ -30,7 +33,7 @@ export function DocumentUpload({
         type="button"
         variant="ghost"
         size="icon-sm"
-        aria-label="Choose a document"
+        aria-label={t("choose")}
         onClick={() => document.getElementById("document-upload")?.click()}
       >
         <PaperclipIcon />
@@ -40,7 +43,7 @@ export function DocumentUpload({
           <span className="truncate">{fileName}</span>
           <button
             type="button"
-            aria-label="Remove selected document"
+            aria-label={t("remove")}
             className="text-foreground"
             onClick={() => onFileNameChange(null)}
           >

@@ -28,7 +28,7 @@ Opening one loads its messages and gives the agent context.
 
 ## Stack
 
-- Frontend: Next.js (App Router), TypeScript, Tailwind, shadcn/ui
+- Frontend: Next.js (App Router), TypeScript, Tailwind, shadcn/ui, next-themes, next-intl
 - Backend: FastAPI, LangGraph, LangChain
 - LLM: Groq chat models `openai/gpt-oss-120b` (default), `openai/gpt-oss-20b`, `qwen/qwen3.8-27b`
 - Embeddings: Gemini `gemini-embedding-001` only. The model selector does not change embeddings.
@@ -50,8 +50,14 @@ backend/app/
   services/          agent, memory, rag, tools
 
 frontend/
-  app/                 chat page and dark app shell
-  components/          sidebar, chat window, composer, model selector
+  app/[locale]/        internal locale chat page; the public URL has no locale prefix
+  app/icon.png         browser tab icon from public/logo.png
+  components/          sidebar, chat window, composer, model selector, theme and language controls
+  i18n/                next-intl cookie locale, request config, and navigation
+  messages/            English and Roman Urdu UI strings
   lib/                 mock data now; FastAPI helpers in Phase 8
   Talks only to FastAPI. No agent logic in Next.js.
-  Phase 7 uses local mock data and does not call the backend.
+  Phase 7.5 uses local mock data and does not call the backend.
+  Chat messages are user content and are never translated.
+  The public chat URL is `/`. English and Roman Urdu are chosen from the sidebar and stored in the `NEXT_LOCALE` cookie.
+  `html` and `body` use `suppressHydrationWarning` so theme class changes and browser extensions that add attributes before React loads do not trip a hydration overlay.

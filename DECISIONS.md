@@ -1,5 +1,29 @@
 # Decisions
 
+## 2026-12-29 — Hide the Next.js development indicator
+
+**Decision:** `frontend/next.config.ts` sets `devIndicators: false`. The idle Next.js **N** badge is hidden during local development. Compile and runtime errors can still appear.
+
+**Reason:** You asked to remove the Next.js icon from the UI. Current Next.js docs hide the idle indicator with `devIndicators: false`.
+
+## 2026-12-29 — Language stays on one URL
+
+**Decision:** The public chat URL is `/`. English and Roman Urdu are switched from the sidebar. `next-intl` uses `localePrefix: "never"` and stores the choice in the `NEXT_LOCALE` cookie for one year. The `[locale]` folder stays internal.
+
+**Reason:** You asked not to change the URL when switching language. Current next-intl docs support cookie locale with `localePrefix: "never"`.
+
+## 2026-12-29 — Phase 7.5 language is Roman Urdu
+
+**Decision:** The second UI language is Roman Urdu, written in Latin letters. The page stays `dir="ltr"`. The language switcher shows `Roman Urdu`. Chat messages are still never translated.
+
+**Reason:** You asked for Roman Urdu instead of Urdu script.
+
+## 2026-12-29 — Phase 7.5 theme, language, logo, and palette
+
+**Decision:** Phase 7.5 sits before Phase 8. Theme uses `next-themes`, with dark as the default and a light / dark / system toggle. Localization uses `next-intl` with English and Roman Urdu. The public URL stays `/`, and the language is stored in a cookie. Both locales use `dir="ltr"`. Chat messages are user content and are never translated. The final logo is `frontend/public/logo.png`, also copied to `frontend/app/icon.png`. The palette is near-black and charcoal in dark mode, warm off-white in light mode, and a vivid orange accent matched to the logo (`#FE6B1B`). No purple. No blue. Mock data stays until Phase 8.
+
+**Reason:** You approved `next-themes` and `next-intl`. Current shadcn docs use `next-themes` for Next.js dark mode. Current next-intl docs use `proxy.ts` on Next.js 16. The logo file is already in `frontend/public/logo.png`. You later asked for Roman Urdu instead of Urdu script, and for language switching without changing the URL.
+
 ## 2026-12-29 — Phase 7 frontend packages and mock UI
 
 **Decision:** Phase 7 uses npm, Next.js App Router, Tailwind, and current shadcn/ui with the Base UI default. Extra packages are `shadcn`, `class-variance-authority`, `cn`, `lucide-react`, `tw-animate-css`, `@base-ui/react`, `@shadcn/react`, `react-markdown`, `remark-gfm`, and `shiki`. The UI uses local mock data only. Dark theme is set on the page. No `next-themes`.

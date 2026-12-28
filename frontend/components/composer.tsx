@@ -1,6 +1,7 @@
 "use client"
 
 import { ArrowUpIcon } from "lucide-react"
+import { useTranslations } from "next-intl"
 
 import { DocumentUpload } from "@/components/document-upload"
 import { ModelSelector } from "@/components/model-selector"
@@ -31,6 +32,7 @@ export function Composer({
   onFileNameChange: (name: string | null) => void
   disabled?: boolean
 }) {
+  const t = useTranslations("Composer")
   const canSend = value.trim().length > 0 && !disabled
 
   return (
@@ -47,7 +49,7 @@ export function Composer({
         <InputGroupTextarea
           value={value}
           disabled={disabled}
-          placeholder="Message NovaAI"
+          placeholder={t("placeholder")}
           rows={2}
           onChange={(event) => onChange(event.target.value)}
           onKeyDown={(event) => {
@@ -69,14 +71,14 @@ export function Composer({
             size="icon-sm"
             variant="default"
             disabled={!canSend}
-            aria-label="Send message"
+            aria-label={t("send")}
           >
             <ArrowUpIcon />
           </InputGroupButton>
         </InputGroupAddon>
       </InputGroup>
       <p className="mt-2 text-center text-xs text-muted-foreground">
-        Phase 7 uses mock data. Live chat starts in Phase 8.
+        {t("disclaimer")}
       </p>
     </form>
   )

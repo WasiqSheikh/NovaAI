@@ -1,11 +1,5 @@
 import type { Conversation } from "@/lib/types"
 
-export const SUGGESTION_PROMPTS = [
-  "Explain RAG in simple words",
-  "Write a Python function that reverses a string",
-  "What can you help me with?",
-] as const
-
 export const MOCK_CONVERSATIONS: Conversation[] = [
   {
     id: "mock-rag",
@@ -27,8 +21,7 @@ The app first finds matching document chunks, then asks the model to answer from
 def retrieve(query: str) -> list[str]:
     return ["chunk one", "chunk two"]
 \`\`\`
-
-This sample reply is mock data for Phase 7. Live answers come in Phase 8.`,
+`,
       },
     ],
   },
@@ -51,12 +44,10 @@ This sample reply is mock data for Phase 7. Live answers come in Phase 8.`,
   },
 ]
 
-export const MOCK_ASSISTANT_REPLY = `This is a **mock** Phase 7 reply. The frontend is not calling the backend yet.
+export const MOCK_ASSISTANT_REPLY = `Here is a sample reply with Markdown, a list, and a short code block.
 
-You can still review Markdown, lists, and code:
-
-- Sidebar conversations are local sample data
-- The model selector only changes the UI value
+- The sidebar keeps local sample conversations
+- The model selector only changes the current UI value
 - Document upload only shows the chosen file name
 
 \`\`\`ts

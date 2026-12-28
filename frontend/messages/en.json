@@ -1,0 +1,60 @@
+{
+  "Metadata": {
+    "title": "NovaAI",
+    "description": "Chat with NovaAI."
+  },
+  "App": {
+    "name": "NovaAI",
+    "logoAlt": "NovaAI logo",
+    "newChat": "New chat",
+    "chats": "Chats",
+    "noConversations": "No conversations yet",
+    "you": "You",
+    "assistant": "NovaAI",
+    "toggleSidebar": "Toggle sidebar",
+    "close": "Close",
+    "sidebarTitle": "Sidebar",
+    "sidebarDescription": "Conversation list and chat controls."
+  },
+  "Empty": {
+    "title": "How can I help you today?",
+    "description": "Ask a question, open a sample chat, or try one of these suggestions.",
+    "webSearchTitle": "Web search",
+    "webSearchPrompt": "Search the web for the latest news about AI agents",
+    "documentTitle": "Document question",
+    "documentPrompt": "What does my uploaded document say about the main result?",
+    "codeTitle": "Code help",
+    "codePrompt": "Write a Python function that reverses a string",
+    "memoryTitle": "Memory recall",
+    "memoryPrompt": "What did I tell you in an earlier conversation?"
+  },
+  "Composer": {
+    "placeholder": "Message NovaAI",
+    "send": "Send message",
+    "disclaimer": "Nova AI can make mistakes. Check important info."
+  },
+  "Upload": {
+    "choose": "Choose a document",
+    "remove": "Remove selected document"
+  },
+  "Model": {
+    "label": "Chat model"
+  },
+  "Messages": {
+    "copy": "Copy",
+    "copied": "Copied",
+    "scrollToEnd": "Scroll to end",
+    "scrollToStart": "Scroll to start"
+  },
+  "Theme": {
+    "label": "Theme",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System"
+  },
+  "Language": {
+    "label": "Language",
+    "en": "English",
+    "ur": "Roman Urdu"
+  }
+}

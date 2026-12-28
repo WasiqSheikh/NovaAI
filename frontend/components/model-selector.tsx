@@ -1,5 +1,7 @@
 "use client"
 
+import { useTranslations } from "next-intl"
+
 import {
   Select,
   SelectContent,
@@ -26,6 +28,8 @@ export function ModelSelector({
   value: ChatModel
   onChange: (model: ChatModel) => void
 }) {
+  const t = useTranslations("Model")
+
   return (
     <Select
       items={ITEMS}
@@ -36,10 +40,15 @@ export function ModelSelector({
         }
       }}
     >
-      <SelectTrigger size="sm" aria-label="Chat model" className="max-w-[11.5rem]">
+      <SelectTrigger
+        size="sm"
+        aria-label={t("label")}
+        className="max-w-[11.5rem]"
+        dir="ltr"
+      >
         <SelectValue />
       </SelectTrigger>
-      <SelectContent align="start" alignItemWithTrigger={false}>
+      <SelectContent align="start" alignItemWithTrigger={false} dir="ltr">
         <SelectGroup>
           {ITEMS.map((item) => (
             <SelectItem key={item.value} value={item.value}>
