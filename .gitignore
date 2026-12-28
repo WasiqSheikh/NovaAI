@@ -4,6 +4,7 @@ __pycache__
 node_modules
 .next
 chroma_db
+uploads
 *.db
 *.db-wal
 *.db-shm

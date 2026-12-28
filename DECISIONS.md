@@ -1,5 +1,11 @@
 # Decisions
 
+## 2026-12-29 — Phase 6 packages and RAG
+
+**Decision:** Phase 6 adds `langchain-chroma`, `langchain-google-genai`, `langchain-text-splitters`, and `pypdf`. PDF text is extracted with `pypdf`. Chunks are embedded with Gemini `gemini-embedding-001` and stored in local ChromaDB. Document metadata is saved in SQLite so `GET /documents` can list uploads.
+
+**Reason:** You approved those four packages. Current LangChain docs use `langchain-chroma`, `langchain-google-genai`, and `langchain-text-splitters`. Current docs say not to use sunset `langchain-community` PDF loaders, so PDF parsing uses `pypdf` directly.
+
 ## 2026-12-28 — Phase 5 packages and tools
 
 **Decision:** Phase 5 adds `langchain-tavily`. The agent binds `web_search` and `recall_past_conversations`, then loops with LangGraph `ToolNode` until the final answer. Tool results are not saved as chat messages.

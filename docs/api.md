@@ -1,6 +1,6 @@
 # API
 
-Phase 1 health, Phase 2 conversations, Phase 4 SSE chat, and Phase 5 agent tools are live. Later endpoints are still the planned contract until their `PLAN.md` phase lands.
+Phase 1 health, Phase 2 conversations, Phase 4 SSE chat, Phase 5 agent tools, and Phase 6 documents are live. Later endpoints are still the planned contract until their `PLAN.md` phase lands.
 
 Base URL (local): `http://127.0.0.1:8000`
 
@@ -38,7 +38,7 @@ Returns one conversation and its `messages` list. A new conversation has an empt
 
 Live from Phase 4, with Phase 5 tools. `POST /chat` returns an SSE stream. The Phase 3 JSON reply is gone.
 
-The agent may answer directly, call Tavily web search, or call memory recall. The client still receives only `token`, `done`, and `error` events. Tool results are not streamed as chat messages and are not saved in SQLite. The saved assistant message is the final reply only.
+The agent may answer directly, call Tavily web search, call memory recall, or search uploaded documents. The client still receives only `token`, `done`, and `error` events. Tool results are not streamed as chat messages and are not saved in SQLite. The saved assistant message is the final reply only. If document search finds no match, the assistant says that no document matches.
 
 The chat request may include an optional `model` field.
 
@@ -76,15 +76,15 @@ The response is `text/event-stream`. Event types:
 
 ## Documents
 
-Available from Phase 6.
+Live from Phase 6.
 
 `POST /documents`
 
-Multipart upload. Allowed types: PDF, TXT, Markdown.
+Multipart upload. Form field name: `file`. Allowed types: PDF, TXT, and Markdown. Other types return `400` with `{ "detail": "Unsupported file type. Upload a PDF, TXT, or Markdown file." }`. A successful upload returns `id`, `filename`, `content_type`, `chunk_count`, and `created_at`.
 
 `GET /documents`
 
-Lists uploaded documents.
+Lists uploaded documents, newest first.
 
 ## Errors
 

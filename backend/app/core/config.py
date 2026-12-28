@@ -6,6 +6,9 @@ class Settings(BaseSettings):
     database_url: str = "sqlite:///./novaai.db"
     groq_api_key: str = ""
     tavily_api_key: str = ""
+    google_api_key: str = ""
+    gemini_embedding_model: str = "gemini-embedding-001"
+    chroma_path: str = "./chroma_db"
     groq_model: str = "openai/gpt-oss-120b"
     groq_allowed_models: str = (
         "openai/gpt-oss-120b,openai/gpt-oss-20b,qwen/qwen3.8-27b"

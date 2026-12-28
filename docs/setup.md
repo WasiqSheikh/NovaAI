@@ -1,10 +1,10 @@
 # Setup
 
-Phase 1 through Phase 5 backend commands are real. Later sections stay as targets until that phase lands.
+Phase 1 through Phase 6 backend commands are real. Later sections stay as targets until that phase lands.
 
 ## Requirements
 
-- Python 3.14, installed and usable by `uv`. The backend pins 3.14 because `onnxruntime` (needed later by ChromaDB) has no Python 3.15 wheel.
+- Python 3.14, installed and usable by `uv`. The backend pins 3.14 because `onnxruntime` (needed by ChromaDB) has no Python 3.15 wheel.
 - `uv` for all Python packages. Do not use pip or conda.
 - Node.js and npm for the frontend, starting in Phase 7
 - Free API keys only:
@@ -16,25 +16,25 @@ Never put real keys in code, docs, or git.
 
 ## Environment files
 
-Backend (`backend/.env`). Phase 5 needs:
+Backend (`backend/.env`). Phase 6 needs:
 
 ```
 APP_NAME=NovaAI
 DATABASE_URL=sqlite:///./novaai.db
 GROQ_API_KEY=
 TAVILY_API_KEY=
+GOOGLE_API_KEY=
+GEMINI_EMBEDDING_MODEL=gemini-embedding-001
+CHROMA_PATH=./chroma_db
 GROQ_MODEL=openai/gpt-oss-120b
 GROQ_ALLOWED_MODELS=openai/gpt-oss-120b,openai/gpt-oss-20b,qwen/qwen3.8-27b
 ```
 
-Put your real Groq key in `GROQ_API_KEY` and your real Tavily key in `TAVILY_API_KEY`. Never commit `.env`.
+Put your real Groq key in `GROQ_API_KEY`, your real Tavily key in `TAVILY_API_KEY`, and your real Google key in `GOOGLE_API_KEY`. Never commit `.env`.
 
 Later phases will add:
 
 ```
-GOOGLE_API_KEY=
-GEMINI_EMBEDDING_MODEL=gemini-embedding-001
-CHROMA_PATH=./chroma_db
 CORS_ORIGINS=http://127.0.0.1:3000
 ```
 
@@ -68,6 +68,8 @@ Health check: open `http://127.0.0.1:8000/health`. The response must be:
 Conversation check: open `http://127.0.0.1:8000/docs`, create a conversation, list it, then restart the server and confirm it is still there. The database file is `backend/novaai.db`. It must stay gitignored.
 
 Chat check: put `GROQ_API_KEY` and `TAVILY_API_KEY` in `backend/.env`, restart the server, then send `POST /chat`. `/docs` may show the full SSE body only after the stream ends. Confirm saved messages with `GET /conversations/{id}`. A normal question should answer with no tool. A current-events question should be able to use Tavily. A question about an older chat should be able to use memory recall.
+
+Document check: put `GOOGLE_API_KEY` in `backend/.env`, restart the server, upload a TXT or PDF with `POST /documents`, then list it with `GET /documents`. Ask a question that only that file can answer. Ask another question that the file cannot answer and confirm the assistant says no document matches. Upload a `.docx` and confirm it is rejected. `backend/chroma_db` and `backend/uploads` are gitignored.
 
 ## Frontend (from Phase 7)
 

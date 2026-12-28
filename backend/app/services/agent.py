@@ -12,8 +12,9 @@ SYSTEM_PROMPT = (
     "You are Nova AI, a helpful assistant. "
     "Search the web when the user asks for current or time-sensitive information. "
     "Use memory recall when the user refers to past conversations. "
-    "Otherwise answer directly and do not call a tool. "
-    "Document search is not available yet."
+    "Use document search when the user asks about uploaded documents. "
+    "If document search finds no match, say that no document matches and do not invent an answer. "
+    "Otherwise answer directly and do not call a tool."
 )
 
 _llms: dict[str, ChatGroq] = {}

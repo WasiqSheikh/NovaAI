@@ -5,6 +5,7 @@ from langchain_tavily import TavilySearch
 
 from app.core.config import settings
 from app.services.memory import search_past_messages
+from app.services.rag import search_documents
 
 
 def build_tools(conversation_id: str):
@@ -47,4 +48,24 @@ def build_tools(conversation_id: str):
             )
         return "\n".join(lines)
 
-    return [web_search, recall_past_conversations]
+    @tool
+    def search_uploaded_documents(query: str) -> str:
+        """Search uploaded PDF, TXT, and Markdown documents.
+
+        Use this when the user asks about an uploaded document or a fact that
+        may be in one. If nothing matches, say that no document matches.
+        Do not invent an answer from missing document content.
+        """
+        if not settings.google_api_key:
+            return "Document search is unavailable because GOOGLE_API_KEY is missing."
+
+        matches = search_documents(query)
+        if not matches:
+            return "No matching document was found."
+
+        lines = []
+        for index, match in enumerate(matches, start=1):
+            lines.append(f"{index}. [{match['filename']}] {match['content']}")
+        return "\n".join(lines)
+
+    return [web_search, recall_past_conversations, search_uploaded_documents]

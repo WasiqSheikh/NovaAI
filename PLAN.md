@@ -155,7 +155,7 @@ Status values: `not started` · `in progress` · `done`
 
 ## Phase 6 — Document upload and RAG
 
-**Status:** not started
+**Status:** done
 
 **Goal:** Upload PDF, TXT, or Markdown files. Parse, chunk, embed with Gemini `gemini-embedding-001`, store in ChromaDB, and let the agent retrieve matching chunks.
 
