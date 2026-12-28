@@ -48,6 +48,12 @@
 
 **Reason:** These are the usual local defaults for FastAPI and Next.js, and they keep CORS simple in Phase 8.
 
+## 2026-12-28 — Phase 1 packages
+
+**Decision:** Phase 1 adds only `fastapi[standard]` and `pydantic-settings`. `python-dotenv` is not listed as a direct dependency.
+
+**Reason:** You approved those two packages. Current `pydantic-settings` already depends on `python-dotenv`, and `uv` installed it transitively.
+
 ## 2026-12-28 — Backend pins Python 3.14
 
 **Decision:** From Phase 1, the backend pins Python 3.14.

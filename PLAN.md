@@ -8,7 +8,7 @@ Status values: `not started` · `in progress` · `done`
 
 ## Phase 1 — Backend foundation
 
-**Status:** not started
+**Status:** done
 
 **Goal:** A FastAPI app that starts, reads settings from `.env`, and answers a health check. No database, no LLM, no frontend.
 

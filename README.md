@@ -4,7 +4,7 @@ NovaAI is a learning project: a chat app with an agent that can reply, search th
 
 ## Current status
 
-Planning is done. Application code is not written yet. Implementation follows `PLAN.md`, one phase at a time.
+Phase 1 is done. The backend starts and answers `GET /health`. Later phases follow `PLAN.md`, one at a time.
 
 ## Stack
 
@@ -16,6 +16,17 @@ Planning is done. Application code is not written yet. Implementation follows `P
 - Streaming: SSE
 - Deploy: Render (backend), Vercel (frontend)
 - Python: 3.14, packages via `uv` only
+
+## Run the backend
+
+```
+cd backend
+copy .env.example .env
+uv sync
+uv run fastapi dev app/main.py --host 127.0.0.1 --port 8000
+```
+
+Health check: [http://127.0.0.1:8000/health](http://127.0.0.1:8000/health)
 
 ## How it works
 

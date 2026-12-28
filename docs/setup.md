@@ -1,6 +1,6 @@
 # Setup
 
-Application code is not in the repo yet. Use this file as the setup target. Commands become real in the matching `PLAN.md` phase.
+Phase 1 backend commands are real. Later sections stay as targets until that phase lands.
 
 ## Requirements
 
@@ -16,7 +16,13 @@ Never put real keys in code, docs, or git.
 
 ## Environment files
 
-Backend (`backend/.env`), starting with the phase that needs each key:
+Backend (`backend/.env`). Phase 1 only needs:
+
+```
+APP_NAME=NovaAI
+```
+
+Later phases will add:
 
 ```
 GROQ_API_KEY=
@@ -41,12 +47,20 @@ Copy from `.env.example` when those files exist. `.env` is gitignored.
 
 ```
 cd backend
+copy .env.example .env
 uv sync
+uv run fastapi dev app/main.py --host 127.0.0.1 --port 8000
 ```
 
-Start command will be written here when Phase 1 adds the FastAPI app. Planned local URL: `http://127.0.0.1:8000`.
+On macOS or Linux, use `cp .env.example .env` instead of `copy`.
 
-Health check: `GET /health`.
+Local URL: `http://127.0.0.1:8000`
+
+Health check: open `http://127.0.0.1:8000/health`. The response must be:
+
+```json
+{ "status": "ok" }
+```
 
 ## Frontend (from Phase 7)
 

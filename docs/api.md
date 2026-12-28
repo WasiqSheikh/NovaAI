@@ -1,6 +1,6 @@
 # API
 
-This is the planned contract. Endpoints are added as `PLAN.md` phases land. Until a phase is done, treat that part of this file as a target, not as live behavior.
+Phase 1 health is live. Later endpoints are still the planned contract until their `PLAN.md` phase lands.
 
 Base URL (local): `http://127.0.0.1:8000`
 
@@ -8,7 +8,7 @@ The frontend talks only to this API. There is no agent logic in Next.js.
 
 ## Health
 
-Available from Phase 1.
+Live from Phase 1.
 
 `GET /health`
 
