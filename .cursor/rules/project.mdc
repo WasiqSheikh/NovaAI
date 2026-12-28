@@ -1,0 +1,41 @@
+---
+description: WasiqGPT project rules
+alwaysApply: true
+---
+
+# Project Rules
+
+## Stack (do not change without asking me)
+- Frontend: Next.js App Router, TypeScript, Tailwind CSS, shadcn/ui
+- Backend: FastAPI, LangGraph, LangChain, SQLAlchemy, ChromaDB
+- LLM: Groq for chat, Gemini for embeddings. Free tiers only.
+- Python packages via uv only, never pip or conda
+- No paid APIs, no card signups, ever
+
+## How to work with me
+- I am learning. Explain what each part must achieve before writing it.
+- One phase at a time from PLAN.md. Do not jump ahead.
+- After each phase, tell me exactly how to test it.
+- If a package or import may be outdated, check current docs first.
+- Reply in English.
+
+## Code rules
+- Secrets only in .env, never in code, never commit .env
+- Backend and frontend stay separate; frontend only talks to FastAPI
+- No Next.js API routes for agent logic
+- Small files, one responsibility each
+
+## Documentation
+- You maintain all documentation: README.md, PLAN.md, DECISIONS.md,
+  and docs/ (architecture, api, setup).
+- Update docs in the same step as the code change they describe.
+  Never leave docs describing old behavior.
+- Mark phase status in PLAN.md as work progresses.
+- Record every major decision in DECISIONS.md with date and reason.
+- Keep docs in clear, simple English. Short sections, no fluff.
+- If code and docs disagree, stop and ask me which one is correct.
+
+## Never
+- Never invent API keys, versions, or model names
+- Never delete or rewrite working code without telling me why
+- Never add a paid service or a package I did not approve
