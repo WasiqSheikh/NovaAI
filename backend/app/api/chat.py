@@ -1,21 +1,54 @@
+from collections.abc import Iterable
+
 from fastapi import APIRouter, HTTPException
+from fastapi.sse import EventSourceResponse, ServerSentEvent
 
 from app.core.config import settings
-from app.schemas.chat import ChatRequest, ChatResponse
-from app.services.agent import resolve_model, run_agent
+from app.db.session import SessionLocal
+from app.schemas.chat import ChatRequest, DoneEvent, ErrorEvent, TokenEvent
+from app.services.agent import resolve_model, stream_agent
+from app.services.memory import (
+    get_or_create_conversation,
+    load_history,
+    maybe_set_title,
+    save_message,
+)
 
 router = APIRouter(tags=["chat"])
 
 
-@router.post("/chat", response_model=ChatResponse)
-def chat(payload: ChatRequest) -> ChatResponse:
+@router.post("/chat", response_class=EventSourceResponse, response_model=None)
+def chat(payload: ChatRequest) -> Iterable[ServerSentEvent]:
     if not settings.groq_api_key:
         raise HTTPException(status_code=500, detail="GROQ_API_KEY is missing")
 
-    model_name = resolve_model(payload.model)
+    db = SessionLocal()
     try:
-        reply = run_agent(payload.message, model_name)
-    except Exception as exc:
-        raise HTTPException(status_code=502, detail="Chat model request failed") from exc
+        try:
+            conversation = get_or_create_conversation(db, payload.conversation_id)
+        except ValueError as exc:
+            raise HTTPException(status_code=404, detail="Conversation not found") from exc
 
-    return ChatResponse(reply=reply, model=model_name)
+        history = load_history(conversation)
+        maybe_set_title(conversation, payload.message)
+        save_message(db, conversation, "user", payload.message)
+        model_name = resolve_model(payload.model)
+
+        parts: list[str] = []
+        try:
+            for text in stream_agent(history, payload.message, model_name):
+                parts.append(text)
+                yield ServerSentEvent(event="token", data=TokenEvent(text=text))
+
+            save_message(db, conversation, "assistant", "".join(parts))
+            yield ServerSentEvent(
+                event="done",
+                data=DoneEvent(conversation_id=conversation.id, model=model_name),
+            )
+        except Exception:
+            yield ServerSentEvent(
+                event="error",
+                data=ErrorEvent(message="Chat generation failed"),
+            )
+    finally:
+        db.close()

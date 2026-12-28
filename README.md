@@ -4,7 +4,7 @@ NovaAI is a learning project: a chat app with an agent that can reply, search th
 
 ## Current status
 
-Phase 3 is done. The backend can send a chat message to a Groq model through a temporary JSON `POST /chat` endpoint. Later phases follow `PLAN.md`, one at a time.
+Phase 4 is done. `POST /chat` streams tokens with SSE and saves conversation messages in SQLite. Later phases follow `PLAN.md`, one at a time.
 
 ## Stack
 

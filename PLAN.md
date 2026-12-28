@@ -101,7 +101,7 @@ Status values: `not started` · `in progress` · `done`
 
 ## Phase 4 — Streaming chat and saved messages
 
-**Status:** not started
+**Status:** done
 
 **Goal:** Stream the assistant reply to the client with SSE, and save both the user message and the assistant message in the database. When a conversation has no title yet, set the title from the first user message, trimmed to 60 characters.
 

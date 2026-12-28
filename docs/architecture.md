@@ -9,6 +9,9 @@ Tools: Tavily web search, RAG document search, memory recall.
 Memory recall is a keyword search over past conversations. It skips the current conversation and returns at most 5 messages with title and date.
 Agent loops until the answer is ready.
 Tokens stream back to the UI via SSE.
+The user message is saved before streaming. The full assistant reply is saved after streaming.
+Follow-up questions load earlier messages from the same conversation.
+The assistant system prompt says it is Nova AI and that search and document tools will come later.
 Conversation is saved in SQLite via SQLAlchemy.
 Each conversation has `user_id`, which defaults to `"local"` until login exists.
 `DATABASE_URL` comes from `.env`. The SQLite file is gitignored.

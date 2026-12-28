@@ -1,6 +1,6 @@
 # Setup
 
-Phase 1, Phase 2, and Phase 3 backend commands are real. Later sections stay as targets until that phase lands.
+Phase 1 through Phase 4 backend commands are real. Later sections stay as targets until that phase lands.
 
 ## Requirements
 
@@ -67,7 +67,7 @@ Health check: open `http://127.0.0.1:8000/health`. The response must be:
 
 Conversation check: open `http://127.0.0.1:8000/docs`, create a conversation, list it, then restart the server and confirm it is still there. The database file is `backend/novaai.db`. It must stay gitignored.
 
-Chat check: put `GROQ_API_KEY` in `backend/.env`, restart the server, then use `POST /chat` in `/docs`.
+Chat check: put `GROQ_API_KEY` in `backend/.env`, restart the server, then send `POST /chat`. `/docs` may show the full SSE body only after the stream ends. Confirm saved messages with `GET /conversations/{id}`.
 
 ## Frontend (from Phase 7)
 

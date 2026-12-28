@@ -48,6 +48,12 @@
 
 **Reason:** These are the usual local defaults for FastAPI and Next.js, and they keep CORS simple in Phase 8.
 
+## 2026-12-28 — Phase 4 streaming
+
+**Decision:** Phase 4 uses FastAPI’s built-in SSE support. No new package was added. `POST /chat` now streams and saves messages.
+
+**Reason:** FastAPI 0.170 already includes `EventSourceResponse` and `ServerSentEvent`. LangGraph `stream_mode="messages"` yields tokens from the existing Groq chat model.
+
 ## 2026-12-28 — Phase 3 packages
 
 **Decision:** Phase 3 adds `langgraph`, `langchain`, and `langchain-groq`.

@@ -1,8 +1,16 @@
-from langchain.messages import HumanMessage
+from collections.abc import Iterator
+
+from langchain.messages import AIMessage, HumanMessage, SystemMessage
 from langchain_groq import ChatGroq
 from langgraph.graph import END, START, MessagesState, StateGraph
 
 from app.core.config import settings
+
+SYSTEM_PROMPT = (
+    "You are Nova AI, a helpful assistant. "
+    "Later you will get web search and document tools. "
+    "For now, answer from the conversation only."
+)
 
 _agents: dict[str, object] = {}
 
@@ -37,11 +45,42 @@ def get_agent(model_name: str):
     return _agents[model_name]
 
 
-def run_agent(message: str, model_name: str) -> str:
-    agent = get_agent(model_name)
-    result = agent.invoke({"messages": [HumanMessage(content=message)]})
-    last_message = result["messages"][-1]
-    content = last_message.content
+def build_messages(
+    history: list[HumanMessage | AIMessage],
+    user_message: str,
+) -> list[SystemMessage | HumanMessage | AIMessage]:
+    return [SystemMessage(content=SYSTEM_PROMPT), *history, HumanMessage(content=user_message)]
+
+
+def _chunk_text(content: object) -> str:
     if isinstance(content, str):
         return content
-    return str(content)
+    if isinstance(content, list):
+        parts: list[str] = []
+        for item in content:
+            if isinstance(item, str):
+                parts.append(item)
+            elif isinstance(item, dict) and item.get("type") == "text":
+                parts.append(str(item.get("text", "")))
+        return "".join(parts)
+    return str(content) if content else ""
+
+
+def stream_agent(
+    history: list[HumanMessage | AIMessage],
+    user_message: str,
+    model_name: str,
+) -> Iterator[str]:
+    agent = get_agent(model_name)
+    messages = build_messages(history, user_message)
+    for chunk in agent.stream(
+        {"messages": messages},
+        stream_mode="messages",
+        version="v2",
+    ):
+        if chunk["type"] != "messages":
+            continue
+        message_chunk, _metadata = chunk["data"]
+        text = _chunk_text(message_chunk.content)
+        if text:
+            yield text

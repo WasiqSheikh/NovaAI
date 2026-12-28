@@ -1,6 +1,6 @@
 # API
 
-Phase 1 health, Phase 2 conversations, and Phase 3 temporary JSON chat are live. Later endpoints are still the planned contract until their `PLAN.md` phase lands.
+Phase 1 health, Phase 2 conversations, and Phase 4 SSE chat are live. Later endpoints are still the planned contract until their `PLAN.md` phase lands.
 
 Base URL (local): `http://127.0.0.1:8000`
 
@@ -36,9 +36,9 @@ Returns one conversation and its `messages` list. A new conversation has an empt
 
 ## Chat
 
-Phase 3 temporary JSON chat is live. It does not stream and does not save messages yet.
+Live from Phase 4. `POST /chat` returns an SSE stream. The Phase 3 JSON reply is gone.
 
-From Phase 3, the chat request may include an optional `model` field.
+The chat request may include an optional `model` field.
 
 Allowed values:
 
@@ -47,30 +47,6 @@ Allowed values:
 - `qwen/qwen3.8-27b`
 
 If `model` is missing or not in this list, the backend uses the default. The same `GROQ_API_KEY` is used for all three. Embeddings are not affected.
-
-`POST /chat`
-
-Phase 3 request:
-
-```json
-{
-  "message": "user text",
-  "model": "openai/gpt-oss-120b"
-}
-```
-
-Phase 3 response:
-
-```json
-{
-  "reply": "assistant text",
-  "model": "openai/gpt-oss-120b"
-}
-```
-
-`model` in the response is the model actually used after validation and fallback.
-
-From Phase 4, chat uses SSE:
 
 `POST /chat`
 
@@ -86,15 +62,15 @@ Request:
 
 If `conversation_id` is missing, the backend creates a new conversation.
 
-The response is an SSE stream. Planned event types:
+The backend saves the user message before streaming starts. After the stream completes, it saves the full assistant message.
 
-- `token` — a piece of assistant text
-- `done` — stream finished; includes `conversation_id`
-- `error` — stream failed; includes a short message
+If the conversation title is still the default `"New chat"`, the backend sets it from the first user message, trimmed to 60 characters.
 
-The backend saves the user message and the full assistant message.
+The response is `text/event-stream`. Event types:
 
-From Phase 4, if the conversation title is empty, the backend sets it from the first user message, trimmed to 60 characters.
+- `token` — `data` is `{ "text": "piece of assistant text" }`
+- `done` — `data` is `{ "conversation_id": "...", "model": "..." }`
+- `error` — `data` is `{ "message": "Chat generation failed" }`
 
 ## Documents
 
