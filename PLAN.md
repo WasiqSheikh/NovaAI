@@ -184,7 +184,7 @@ Status values: `not started` · `in progress` · `done`
 
 ## Phase 7 — Next.js frontend
 
-**Status:** not started
+**Status:** in progress
 
 **Goal:** Build the chat UI: sidebar, chat window, streaming display, and a model selector dropdown. No agent logic in Next.js. Live API wiring is Phase 8.
 
@@ -200,6 +200,9 @@ Status values: `not started` · `in progress` · `done`
 | `frontend/components/model-selector.tsx` | Dropdown of the three allowed Groq chat models. Default is `openai/gpt-oss-120b`. |
 | `frontend/components/message-list.tsx` | Shows user and assistant messages, including tokens as they stream in a later phase. |
 | `frontend/lib/api.ts` | Client helpers that will call FastAPI. In this phase they may be unused or stubbed. |
+| `frontend/components/composer.tsx` | Message box, send button, upload button, and model selector. |
+| `frontend/components/document-upload.tsx` | File picker UI only. No upload request yet. |
+| `frontend/lib/mock-data.ts` | Local sample chats and suggestion prompts. |
 
 **Docs to update:** `README.md`, `docs/setup.md`, `PLAN.md`
 

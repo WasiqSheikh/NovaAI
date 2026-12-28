@@ -1,5 +1,11 @@
 # Decisions
 
+## 2026-12-29 — Phase 7 frontend packages and mock UI
+
+**Decision:** Phase 7 uses npm, Next.js App Router, Tailwind, and current shadcn/ui with the Base UI default. Extra packages are `shadcn`, `class-variance-authority`, `cn`, `lucide-react`, `tw-animate-css`, `@base-ui/react`, `@shadcn/react`, `react-markdown`, `remark-gfm`, and `shiki`. The UI uses local mock data only. Dark theme is set on the page. No `next-themes`.
+
+**Reason:** You approved those packages. Current Next.js docs use `create-next-app`. Current shadcn docs default new projects to Base UI, `cn`, and chat components such as Message and Message Scroller. Phase 8 will connect the UI to FastAPI.
+
 ## 2026-12-29 — Phase 6 packages and RAG
 
 **Decision:** Phase 6 adds `langchain-chroma`, `langchain-google-genai`, `langchain-text-splitters`, and `pypdf`. PDF text is extracted with `pypdf`. Chunks are embedded with Gemini `gemini-embedding-001` and stored in local ChromaDB. Document metadata is saved in SQLite so `GET /documents` can list uploads.

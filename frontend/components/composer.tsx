@@ -1,0 +1,83 @@
+"use client"
+
+import { ArrowUpIcon } from "lucide-react"
+
+import { DocumentUpload } from "@/components/document-upload"
+import { ModelSelector } from "@/components/model-selector"
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupTextarea,
+} from "@/components/ui/input-group"
+import type { ChatModel } from "@/lib/models"
+
+export function Composer({
+  value,
+  onChange,
+  onSend,
+  model,
+  onModelChange,
+  fileName,
+  onFileNameChange,
+  disabled,
+}: {
+  value: string
+  onChange: (value: string) => void
+  onSend: () => void
+  model: ChatModel
+  onModelChange: (model: ChatModel) => void
+  fileName: string | null
+  onFileNameChange: (name: string | null) => void
+  disabled?: boolean
+}) {
+  const canSend = value.trim().length > 0 && !disabled
+
+  return (
+    <form
+      className="mx-auto w-full max-w-3xl px-4 pb-4"
+      onSubmit={(event) => {
+        event.preventDefault()
+        if (canSend) {
+          onSend()
+        }
+      }}
+    >
+      <InputGroup className="rounded-2xl bg-background">
+        <InputGroupTextarea
+          value={value}
+          disabled={disabled}
+          placeholder="Message NovaAI"
+          rows={2}
+          onChange={(event) => onChange(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === "Enter" && !event.shiftKey) {
+              event.preventDefault()
+              if (canSend) {
+                onSend()
+              }
+            }
+          }}
+        />
+        <InputGroupAddon align="block-end" className="justify-between gap-2">
+          <div className="flex min-w-0 items-center gap-1">
+            <DocumentUpload fileName={fileName} onFileNameChange={onFileNameChange} />
+            <ModelSelector value={model} onChange={onModelChange} />
+          </div>
+          <InputGroupButton
+            type="submit"
+            size="icon-sm"
+            variant="default"
+            disabled={!canSend}
+            aria-label="Send message"
+          >
+            <ArrowUpIcon />
+          </InputGroupButton>
+        </InputGroupAddon>
+      </InputGroup>
+      <p className="mt-2 text-center text-xs text-muted-foreground">
+        Phase 7 uses mock data. Live chat starts in Phase 8.
+      </p>
+    </form>
+  )
+}

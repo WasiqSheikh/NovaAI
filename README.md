@@ -4,7 +4,7 @@ NovaAI is a learning project: a chat app with an agent that can reply, search th
 
 ## Current status
 
-Phases 1–6 are done. The backend can save conversations, stream chat, search the web, recall past chats, and answer from uploaded PDF, TXT, or Markdown files. Later phases follow `PLAN.md`, one at a time.
+Phase 7 is in progress. The backend from Phases 1–6 is done. The chat UI is ready with local mock data only. Live API wiring stays in Phase 8.
 
 ## Stack
 
@@ -25,6 +25,16 @@ copy .env.example .env
 uv sync
 uv run fastapi dev app/main.py --host 127.0.0.1 --port 8000
 ```
+
+## Run the frontend
+
+```
+cd frontend
+npm install
+npm run dev -- --hostname 127.0.0.1 --port 3000
+```
+
+Open [http://127.0.0.1:3000](http://127.0.0.1:3000). Phase 7 does not call the backend.
 
 Health check: [http://127.0.0.1:8000/health](http://127.0.0.1:8000/health)
 

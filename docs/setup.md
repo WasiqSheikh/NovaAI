@@ -1,6 +1,6 @@
 # Setup
 
-Phase 1 through Phase 6 backend commands are real. Later sections stay as targets until that phase lands.
+Phase 1 through Phase 7 commands are real. Later sections stay as targets until that phase lands.
 
 ## Requirements
 
@@ -76,10 +76,12 @@ Document check: put `GOOGLE_API_KEY` in `backend/.env`, restart the server, uplo
 ```
 cd frontend
 npm install
-npm run dev
+npm run dev -- --hostname 127.0.0.1 --port 3000
 ```
 
-Planned local URL: `http://127.0.0.1:3000`.
+Local URL: `http://127.0.0.1:3000`.
+
+This phase uses mock conversations and mock replies. Confirm the sidebar, empty-state prompts, composer, document button, and model selector. The default model is `openai/gpt-oss-120b`. The UI must not call FastAPI yet.
 
 ## Run both (from Phase 8)
 

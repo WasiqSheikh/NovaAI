@@ -50,5 +50,8 @@ backend/app/
   services/          agent, memory, rag, tools
 
 frontend/
-  Next.js app: chat window, sidebar, model selector, streaming UI.
+  app/                 chat page and dark app shell
+  components/          sidebar, chat window, composer, model selector
+  lib/                 mock data now; FastAPI helpers in Phase 8
   Talks only to FastAPI. No agent logic in Next.js.
+  Phase 7 uses local mock data and does not call the backend.
