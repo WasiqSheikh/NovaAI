@@ -11,6 +11,11 @@ class TokenEvent(BaseModel):
     text: str
 
 
+class MetaEvent(BaseModel):
+    conversation_id: str
+    model: str
+
+
 class DoneEvent(BaseModel):
     conversation_id: str
     model: str
@@ -18,3 +23,4 @@ class DoneEvent(BaseModel):
 
 class ErrorEvent(BaseModel):
     message: str
+    conversation_id: str

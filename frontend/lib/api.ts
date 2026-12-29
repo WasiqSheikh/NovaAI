@@ -5,18 +5,32 @@
  * there are no Next.js API routes.
  */
 
-import type { ChatMessage, ConversationDetail, ConversationSummary } from "@/lib/types"
+import type {
+  ChatMessage,
+  ConversationDetail,
+  ConversationSummary,
+  UploadedDocument,
+} from "@/lib/types"
 
 export const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") || "http://127.0.0.1:8000"
 
 export class ApiError extends Error {
   status?: number
+  code: string
+  detail?: string
+  conversationId?: string
 
-  constructor(message: string, status?: number) {
-    super(message)
+  constructor(
+    code: string,
+    options?: { status?: number; detail?: string; conversationId?: string }
+  ) {
+    super(code)
     this.name = "ApiError"
-    this.status = status
+    this.code = code
+    this.status = options?.status
+    this.detail = options?.detail
+    this.conversationId = options?.conversationId
   }
 }
 
@@ -44,26 +58,27 @@ type DocumentOut = {
 }
 
 type ChatStreamHandlers = {
+  onMeta: (payload: { conversation_id: string; model: string }) => void
   onToken: (text: string) => void
   onDone: (payload: { conversation_id: string; model: string }) => void
-  onError: (message: string) => void
+  onError: (payload: { code: string; conversationId?: string; detail?: string }) => void
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null
 }
 
-async function readErrorMessage(response: Response): Promise<string> {
+async function readErrorDetail(response: Response): Promise<string | undefined> {
   try {
     const payload: unknown = await response.json()
     if (isRecord(payload) && typeof payload.detail === "string" && payload.detail.trim()) {
       return payload.detail
     }
   } catch {
-    // The body was not JSON. Fall through to the status text.
+    // The body was not JSON. The status is enough for debugging.
   }
 
-  return response.statusText || `Request failed (${response.status})`
+  return response.statusText || undefined
 }
 
 async function request(path: string, init?: RequestInit): Promise<Response> {
@@ -71,12 +86,15 @@ async function request(path: string, init?: RequestInit): Promise<Response> {
 
   try {
     response = await fetch(`${API_BASE_URL}${path}`, init)
-  } catch {
+  } catch (caught) {
+    console.error("Backend request failed", path, caught)
     throw new ApiError("BACKEND_UNREACHABLE")
   }
 
   if (!response.ok) {
-    throw new ApiError(await readErrorMessage(response), response.status)
+    const detail = await readErrorDetail(response)
+    console.error("Backend request returned an error", path, response.status, detail)
+    throw new ApiError("REQUEST_FAILED", { status: response.status, detail })
   }
 
   return response
@@ -96,6 +114,10 @@ function toMessage(message: MessageOut): ChatMessage | null {
     role: message.role,
     content: message.content,
   }
+}
+
+function toDocument(document: DocumentOut): UploadedDocument {
+  return { id: document.id, filename: document.filename }
 }
 
 export async function getHealth(): Promise<{ status: string }> {
@@ -120,14 +142,24 @@ export async function getConversation(conversationId: string): Promise<Conversat
   }
 }
 
-export async function uploadDocument(file: File): Promise<DocumentOut> {
+export async function listDocuments(): Promise<UploadedDocument[]> {
+  const response = await request("/documents")
+  const payload = (await response.json()) as DocumentOut[]
+  return payload.map(toDocument)
+}
+
+export async function uploadDocument(file: File): Promise<UploadedDocument> {
   const body = new FormData()
   body.append("file", file)
   const response = await request("/documents", {
     method: "POST",
     body,
   })
-  return (await response.json()) as DocumentOut
+  return toDocument((await response.json()) as DocumentOut)
+}
+
+export async function deleteDocument(documentId: string): Promise<void> {
+  await request(`/documents/${documentId}`, { method: "DELETE" })
 }
 
 function parseSseBlock(block: string): { event: string; data: string } | null {
@@ -191,6 +223,7 @@ export async function streamChat(
   const decoder = new TextDecoder()
   let buffer = ""
   let sawTerminalEvent = false
+  let conversationId = input.conversationId ?? undefined
 
   const consume = (block: string) => {
     const parsed = parseSseBlock(block)
@@ -199,6 +232,21 @@ export async function streamChat(
     }
 
     const payload = readJsonObject(parsed.data)
+
+    if (parsed.event === "meta") {
+      const metaConversationId =
+        payload && typeof payload.conversation_id === "string" ? payload.conversation_id : ""
+      const model = payload && typeof payload.model === "string" ? payload.model : input.model
+      if (!metaConversationId) {
+        console.error("Chat meta event was missing conversation_id", parsed.data)
+        handlers.onError({ code: "CHAT_STREAM_INVALID", conversationId })
+        sawTerminalEvent = true
+        return
+      }
+      conversationId = metaConversationId
+      handlers.onMeta({ conversation_id: metaConversationId, model })
+      return
+    }
 
     if (parsed.event === "token") {
       const text = payload && typeof payload.text === "string" ? payload.text : ""
@@ -209,26 +257,37 @@ export async function streamChat(
     }
 
     if (parsed.event === "done") {
-      const conversationId =
+      const doneConversationId =
         payload && typeof payload.conversation_id === "string" ? payload.conversation_id : ""
       const model = payload && typeof payload.model === "string" ? payload.model : input.model
-      if (!conversationId) {
-        handlers.onError("CHAT_STREAM_INVALID")
+      if (!doneConversationId) {
+        console.error("Chat done event was missing conversation_id", parsed.data)
+        handlers.onError({ code: "CHAT_STREAM_INVALID", conversationId })
         sawTerminalEvent = true
         return
       }
+      conversationId = doneConversationId
       sawTerminalEvent = true
-      handlers.onDone({ conversation_id: conversationId, model })
+      handlers.onDone({ conversation_id: doneConversationId, model })
       return
     }
 
     if (parsed.event === "error") {
-      const message =
+      const detail =
         payload && typeof payload.message === "string" && payload.message.trim()
           ? payload.message
-          : "CHAT_GENERATION_FAILED"
+          : undefined
+      const errorConversationId =
+        payload && typeof payload.conversation_id === "string"
+          ? payload.conversation_id
+          : conversationId
+      console.error("Chat stream error event", detail, errorConversationId)
       sawTerminalEvent = true
-      handlers.onError(message)
+      handlers.onError({
+        code: "CHAT_GENERATION_FAILED",
+        conversationId: errorConversationId,
+        detail,
+      })
     }
   }
 
@@ -254,6 +313,6 @@ export async function streamChat(
   }
 
   if (!sawTerminalEvent) {
-    throw new ApiError("CHAT_STREAM_INCOMPLETE")
+    throw new ApiError("CHAT_STREAM_INCOMPLETE", { conversationId })
   }
 }

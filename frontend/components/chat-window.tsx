@@ -7,7 +7,7 @@ import { EmptyChat } from "@/components/empty-chat"
 import { MessageList } from "@/components/message-list"
 import { SidebarTrigger } from "@/components/ui/sidebar"
 import type { ChatModel } from "@/lib/models"
-import type { ChatMessage } from "@/lib/types"
+import type { ChatMessage, UploadedDocument } from "@/lib/types"
 
 export function ChatWindow({
   title,
@@ -18,8 +18,8 @@ export function ChatWindow({
   onSuggestion,
   model,
   onModelChange,
-  fileName,
-  onFileNameChange,
+  documents,
+  onDocumentsChange,
   sending,
   thinking,
   loadingMessages,
@@ -34,8 +34,8 @@ export function ChatWindow({
   onSuggestion: (prompt: string) => void
   model: ChatModel
   onModelChange: (model: ChatModel) => void
-  fileName: string | null
-  onFileNameChange: (name: string | null) => void
+  documents: UploadedDocument[]
+  onDocumentsChange: (documents: UploadedDocument[]) => void
   sending: boolean
   thinking: boolean
   loadingMessages: boolean
@@ -71,8 +71,8 @@ export function ChatWindow({
           onSend={onSend}
           model={model}
           onModelChange={onModelChange}
-          fileName={fileName}
-          onFileNameChange={onFileNameChange}
+          documents={documents}
+          onDocumentsChange={onDocumentsChange}
           disabled={disabled || sending}
         />
       </div>

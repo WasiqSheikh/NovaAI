@@ -16,6 +16,7 @@
     "conversationsError": "Could not load conversations.",
     "conversationError": "Could not load this conversation.",
     "chatError": "The reply could not be completed.",
+    "chatIncomplete": "The reply stopped before it finished.",
     "you": "You",
     "assistant": "NovaAI",
     "toggleSidebar": "Toggle sidebar",
@@ -46,7 +47,10 @@
     "uploading": "Uploading...",
     "success": "Document uploaded.",
     "error": "Could not upload the document.",
-    "unsupported": "Only PDF, TXT, and Markdown files can be uploaded."
+    "unsupported": "Only PDF, TXT, and Markdown files can be uploaded.",
+    "empty": "Could not read any text from this file.",
+    "deleting": "Removing document...",
+    "deleteError": "Could not remove the document."
   },
   "Model": {
     "label": "Chat model"

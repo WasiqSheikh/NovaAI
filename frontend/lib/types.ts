@@ -14,3 +14,8 @@ export type ConversationSummary = {
 export type ConversationDetail = ConversationSummary & {
   messages: ChatMessage[]
 }
+
+export type UploadedDocument = {
+  id: string
+  filename: string
+}

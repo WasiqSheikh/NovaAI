@@ -5,7 +5,9 @@ import { PaperclipIcon, XIcon } from "lucide-react"
 import { useTranslations } from "next-intl"
 
 import { Button } from "@/components/ui/button"
-import { ApiError, uploadDocument } from "@/lib/api"
+import { deleteDocument, uploadDocument } from "@/lib/api"
+import { logTechnicalError, uploadErrorKey } from "@/lib/errors"
+import type { UploadedDocument } from "@/lib/types"
 
 const ACCEPT = ".pdf,.txt,.md,.markdown,application/pdf,text/plain,text/markdown"
 const ALLOWED_EXTENSIONS = [".pdf", ".txt", ".md", ".markdown"]
@@ -18,61 +20,96 @@ function isAllowedFile(file: File) {
 }
 
 export function DocumentUpload({
-  fileName,
-  onFileNameChange,
+  documents,
+  onDocumentsChange,
   disabled,
 }: {
-  fileName: string | null
-  onFileNameChange: (name: string | null) => void
+  documents: UploadedDocument[]
+  onDocumentsChange: (documents: UploadedDocument[]) => void
   disabled?: boolean
 }) {
   const t = useTranslations("Upload")
   const app = useTranslations("App")
   const [status, setStatus] = useState<UploadState>("idle")
   const [detail, setDetail] = useState<string | null>(null)
+  const [deletingId, setDeletingId] = useState<string | null>(null)
+
+  function showUploadError(caught: unknown) {
+    logTechnicalError("Document upload failed", caught)
+    const key = uploadErrorKey(caught)
+    if (key === "unreachable") {
+      setDetail(app("backendUnreachable"))
+      return
+    }
+    if (key === "unsupported") {
+      setDetail(t("unsupported"))
+      return
+    }
+    if (key === "empty") {
+      setDetail(t("empty"))
+      return
+    }
+    setDetail(t("error"))
+  }
 
   async function handleFile(file: File | undefined) {
-    if (!file || disabled) {
+    if (!file || disabled || deletingId) {
       return
     }
 
     if (!isAllowedFile(file)) {
       setStatus("error")
       setDetail(t("unsupported"))
-      onFileNameChange(null)
       return
     }
 
     setStatus("uploading")
     setDetail(null)
-    onFileNameChange(file.name)
 
     try {
       const uploaded = await uploadDocument(file)
-      onFileNameChange(uploaded.filename)
+      onDocumentsChange([uploaded, ...documents.filter((document) => document.id !== uploaded.id)])
       setStatus("success")
     } catch (caught) {
-      onFileNameChange(null)
       setStatus("error")
-      if (caught instanceof ApiError && caught.message === "BACKEND_UNREACHABLE") {
-        setDetail(app("backendUnreachable"))
-      } else if (caught instanceof ApiError && caught.message) {
-        setDetail(`${t("error")} ${caught.message}`)
-      } else {
-        setDetail(t("error"))
-      }
+      showUploadError(caught)
     }
   }
 
+  async function handleRemove(documentId: string) {
+    if (disabled || deletingId || status === "uploading") {
+      return
+    }
+
+    setDeletingId(documentId)
+    setDetail(null)
+
+    try {
+      await deleteDocument(documentId)
+      onDocumentsChange(documents.filter((document) => document.id !== documentId))
+      setStatus("idle")
+    } catch (caught) {
+      logTechnicalError("Document delete failed", caught)
+      setStatus("error")
+      setDetail(
+        uploadErrorKey(caught) === "unreachable" ? app("backendUnreachable") : t("deleteError")
+      )
+    } finally {
+      setDeletingId(null)
+    }
+  }
+
+  const busy = disabled || status === "uploading" || deletingId !== null
+
   return (
     <div className="flex min-w-0 flex-col gap-1">
-      <div className="flex min-w-0 items-center gap-1">
+      <div className="flex min-w-0 flex-wrap items-center gap-1">
         <input
           id="document-upload"
           type="file"
           accept={ACCEPT}
           className="sr-only"
-          disabled={disabled || status === "uploading"}
+          disabled={busy}
           onChange={(event) => {
             const file = event.target.files?.[0]
             void handleFile(file)
@@ -83,35 +120,39 @@ export function DocumentUpload({
           type="button"
           variant="ghost"
           size="icon-sm"
-          disabled={disabled || status === "uploading"}
+          disabled={busy}
           aria-label={t("choose")}
           onClick={() => document.getElementById("document-upload")?.click()}
         >
           <PaperclipIcon />
         </Button>
-        {fileName ? (
-          <span className="flex max-w-40 items-center gap-1 truncate rounded-md bg-muted px-2 py-1 text-xs text-muted-foreground">
-            <span className="truncate">{fileName}</span>
+        {documents.map((uploaded) => (
+          <span
+            key={uploaded.id}
+            className="flex max-w-40 items-center gap-1 truncate rounded-md bg-muted px-2 py-1 text-xs text-muted-foreground"
+          >
+            <span className="truncate">{uploaded.filename}</span>
             <button
               type="button"
               aria-label={t("remove")}
-              className="text-foreground"
-              disabled={status === "uploading"}
+              className="text-foreground disabled:cursor-not-allowed"
+              disabled={busy}
               onClick={() => {
-                onFileNameChange(null)
-                setStatus("idle")
-                setDetail(null)
+                void handleRemove(uploaded.id)
               }}
             >
               <XIcon className="size-3" />
             </button>
           </span>
-        ) : null}
+        ))}
       </div>
       {status === "uploading" ? (
         <p className="px-1 text-xs text-muted-foreground">{t("uploading")}</p>
       ) : null}
-      {status === "success" ? (
+      {deletingId ? (
+        <p className="px-1 text-xs text-muted-foreground">{t("deleting")}</p>
+      ) : null}
+      {status === "success" && !deletingId ? (
         <p className="px-1 text-xs text-muted-foreground">{t("success")}</p>
       ) : null}
       {status === "error" && detail ? (

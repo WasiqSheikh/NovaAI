@@ -16,6 +16,7 @@
     "conversationsError": "Conversations load nahi ho sakin.",
     "conversationError": "Yeh conversation load nahi ho saki.",
     "chatError": "Jawab mukammal nahi ho saka.",
+    "chatIncomplete": "Jawab mukammal hone se pehle ruk gaya.",
     "you": "Aap",
     "assistant": "NovaAI",
     "toggleSidebar": "Sidebar dikhayein ya chhupayein",
@@ -46,7 +47,10 @@
     "uploading": "Upload ho raha hai...",
     "success": "Document upload ho gaya.",
     "error": "Document upload nahi ho saka.",
-    "unsupported": "Sirf PDF, TXT, aur Markdown files upload ho sakti hain."
+    "unsupported": "Sirf PDF, TXT, aur Markdown files upload ho sakti hain.",
+    "empty": "Is file se koi text nahi mil saka.",
+    "deleting": "Document hataaya ja raha hai...",
+    "deleteError": "Document hataaya nahi ja saka."
   },
   "Model": {
     "label": "Chat model"

@@ -11,46 +11,64 @@ import {
   ApiError,
   getConversation,
   listConversations,
+  listDocuments,
   streamChat,
 } from "@/lib/api"
+import {
+  chatErrorKey,
+  isBackendUnreachable,
+  logTechnicalError,
+  streamErrorKey,
+} from "@/lib/errors"
 import { DEFAULT_MODEL, type ChatModel } from "@/lib/models"
-import type { ChatMessage, ConversationSummary } from "@/lib/types"
-
-function errorMessage(error: unknown, fallback: string, unreachable: string) {
-  if (error instanceof ApiError && error.message === "BACKEND_UNREACHABLE") {
-    return unreachable
-  }
-
-  if (error instanceof ApiError && error.message && error.message !== fallback) {
-    return `${fallback} ${error.message}`
-  }
-
-  return fallback
-}
+import type { ChatMessage, ConversationSummary, UploadedDocument } from "@/lib/types"
 
 export function ChatApp() {
   const t = useTranslations("App")
   const locale = useLocale()
   const direction = getLocaleDirection(locale)
   const [conversations, setConversations] = useState<ConversationSummary[]>([])
+  const [documents, setDocuments] = useState<UploadedDocument[]>([])
   const [activeId, setActiveId] = useState<string | null>(null)
   const [messages, setMessages] = useState<ChatMessage[]>([])
   const [activeTitle, setActiveTitle] = useState<string | null>(null)
   const [draft, setDraft] = useState("")
   const [model, setModel] = useState<ChatModel>(DEFAULT_MODEL)
-  const [fileName, setFileName] = useState<string | null>(null)
   const [sending, setSending] = useState(false)
   const [loadingConversations, setLoadingConversations] = useState(true)
   const [loadingMessages, setLoadingMessages] = useState(false)
   const [conversationsFailed, setConversationsFailed] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const loadRequest = useRef(0)
+  const documentsTouched = useRef(false)
+
+  function updateDocuments(next: UploadedDocument[]) {
+    documentsTouched.current = true
+    setDocuments(next)
+  }
 
   const refreshConversations = useCallback(async () => {
     const next = await listConversations()
     setConversations(next)
     return next
   }, [])
+
+  const showChatError = useCallback(
+    (caught: unknown) => {
+      logTechnicalError("Chat request failed", caught)
+      const key = chatErrorKey(caught)
+      if (key === "unreachable") {
+        setError(t("backendUnreachable"))
+        return
+      }
+      if (key === "incomplete") {
+        setError(t("chatIncomplete"))
+        return
+      }
+      setError(t("chatError"))
+    },
+    [t]
+  )
 
   useEffect(() => {
     let cancelled = false
@@ -63,8 +81,11 @@ export function ChatApp() {
       })
       .catch((caught: unknown) => {
         if (!cancelled) {
+          logTechnicalError("Could not load conversations", caught)
           setConversationsFailed(true)
-          setError(errorMessage(caught, t("conversationsError"), t("backendUnreachable")))
+          setError(
+            isBackendUnreachable(caught) ? t("backendUnreachable") : t("conversationsError")
+          )
         }
       })
       .finally(() => {
@@ -73,10 +94,20 @@ export function ChatApp() {
         }
       })
 
+    listDocuments()
+      .then((next) => {
+        if (!cancelled && !documentsTouched.current) {
+          setDocuments(next)
+        }
+      })
+      .catch((caught: unknown) => {
+        logTechnicalError("Could not load documents", caught)
+      })
+
     return () => {
       cancelled = true
     }
-  }, [refreshConversations, t])
+  }, [locale, refreshConversations, t])
 
   const activeConversation = useMemo(
     () => conversations.find((conversation) => conversation.id === activeId) ?? null,
@@ -93,7 +124,6 @@ export function ChatApp() {
     setActiveTitle(null)
     setMessages([])
     setDraft("")
-    setFileName(null)
     setError(null)
     setLoadingMessages(false)
   }
@@ -123,11 +153,27 @@ export function ChatApp() {
       if (loadRequest.current !== requestId) {
         return
       }
-      setError(errorMessage(caught, t("conversationError"), t("backendUnreachable")))
+      logTechnicalError("Could not load conversation", caught)
+      setError(
+        isBackendUnreachable(caught) ? t("backendUnreachable") : t("conversationError")
+      )
     } finally {
       if (loadRequest.current === requestId) {
         setLoadingMessages(false)
       }
+    }
+  }
+
+  async function rememberConversation(conversationId: string) {
+    setActiveId(conversationId)
+    try {
+      const next = await refreshConversations()
+      const saved = next.find((conversation) => conversation.id === conversationId)
+      if (saved) {
+        setActiveTitle(saved.title)
+      }
+    } catch (caught) {
+      logTechnicalError("Could not refresh conversations", caught)
     }
   }
 
@@ -157,6 +203,10 @@ export function ChatApp() {
       await streamChat(
         { message: content, conversationId, model },
         {
+          onMeta: (payload) => {
+            savedConversationId = payload.conversation_id
+            void rememberConversation(payload.conversation_id)
+          },
           onToken: (token) => {
             setMessages((current) => {
               const existing = current.find((message) => message.id === assistantId)
@@ -176,27 +226,34 @@ export function ChatApp() {
             savedConversationId = payload.conversation_id
             setActiveId(payload.conversation_id)
           },
-          onError: (message) => {
-            setError(
-              message === "CHAT_GENERATION_FAILED" || message === "CHAT_STREAM_INVALID"
-                ? t("chatError")
-                : `${t("chatError")} ${message}`
-            )
+          onError: (payload) => {
+            if (payload.conversationId) {
+              savedConversationId = payload.conversationId
+              setActiveId(payload.conversationId)
+            }
+            logTechnicalError("Chat stream error", payload)
+            const key = streamErrorKey(payload.code)
+            setError(key === "incomplete" ? t("chatIncomplete") : t("chatError"))
           },
         }
       )
     } catch (caught) {
-      setError(errorMessage(caught, t("chatError"), t("backendUnreachable")))
+      if (caught instanceof ApiError && caught.conversationId) {
+        savedConversationId = caught.conversationId
+      }
+      showChatError(caught)
     } finally {
       setSending(false)
     }
 
     try {
-      const next = await refreshConversations()
-      const saved = next.find((conversation) => conversation.id === savedConversationId)
-      if (saved) {
-        setActiveId(saved.id)
-        setActiveTitle(saved.title)
+      if (savedConversationId) {
+        const next = await refreshConversations()
+        const saved = next.find((conversation) => conversation.id === savedConversationId)
+        if (saved) {
+          setActiveId(saved.id)
+          setActiveTitle(saved.title)
+        }
       }
 
       if (streamCompleted && savedConversationId) {
@@ -204,8 +261,8 @@ export function ChatApp() {
         setActiveTitle(conversation.title)
         setMessages(conversation.messages)
       }
-    } catch {
-      // A completed reply should stay visible even if the sidebar refresh fails.
+    } catch (caught) {
+      logTechnicalError("Could not refresh the saved conversation", caught)
     }
   }
 
@@ -235,8 +292,8 @@ export function ChatApp() {
           onSuggestion={(prompt) => sendMessage(prompt)}
           model={model}
           onModelChange={setModel}
-          fileName={fileName}
-          onFileNameChange={setFileName}
+          documents={documents}
+          onDocumentsChange={updateDocuments}
           sending={sending}
           thinking={thinking}
           loadingMessages={loadingMessages}

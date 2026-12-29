@@ -29,6 +29,10 @@ class UnsupportedDocumentType(ValueError):
     pass
 
 
+class DocumentDeleteError(RuntimeError):
+    pass
+
+
 def _embeddings() -> GoogleGenerativeAIEmbeddings:
     if not settings.google_api_key:
         raise RuntimeError("GOOGLE_API_KEY is missing")
@@ -113,6 +117,46 @@ def ingest_document(
     db.commit()
     db.refresh(document)
     return document
+
+
+def _chunk_ids(document_id: str, chunk_count: int) -> list[str]:
+    return [f"{document_id}-{index}" for index in range(chunk_count)]
+
+
+def _remaining_chunk_ids(document_id: str, chunk_count: int) -> list[str]:
+    store = get_vector_store()
+    found_ids: list[str] = []
+
+    known_ids = _chunk_ids(document_id, chunk_count)
+    if known_ids:
+        found_ids.extend(store.get(ids=known_ids).get("ids") or [])
+
+    matched = store.get(where={"document_id": document_id})
+    found_ids.extend(matched.get("ids") or [])
+    return list(dict.fromkeys(found_ids))
+
+
+def delete_document(db: Session, document_id: str) -> None:
+    document = db.get(Document, document_id)
+    if document is None:
+        raise LookupError("Document not found")
+
+    remaining_before = _remaining_chunk_ids(document.id, document.chunk_count)
+    if remaining_before:
+        get_vector_store().delete(ids=remaining_before)
+
+    remaining_after = _remaining_chunk_ids(document.id, document.chunk_count)
+    if remaining_after:
+        raise DocumentDeleteError("Document chunks are still searchable")
+
+    saved_file = UPLOAD_DIR / f"{document.id}_{document.filename}"
+    try:
+        saved_file.unlink(missing_ok=True)
+    except OSError as exc:
+        raise DocumentDeleteError("Could not delete the saved file") from exc
+
+    db.delete(document)
+    db.commit()
 
 
 def search_documents(query: str) -> list[dict[str, str]]:

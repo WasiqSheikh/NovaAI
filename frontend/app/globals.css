@@ -127,6 +127,34 @@
   html {
     @apply font-sans;
   }
+  button:not([data-slot="sidebar-rail"]):not(:disabled):not([aria-disabled="true"]),
+  [role="button"]:not(:disabled):not([aria-disabled="true"]),
+  a[href],
+  summary,
+  select:not(:disabled),
+  [data-slot="select-trigger"]:not([data-disabled]):not([aria-disabled="true"]),
+  [data-slot="select-item"]:not([data-disabled]),
+  [data-slot="select-scroll-up-button"],
+  [data-slot="select-scroll-down-button"],
+  [data-slot="sidebar-menu-button"]:not(:disabled):not([aria-disabled="true"]),
+  [data-slot="sidebar-trigger"]:not(:disabled) {
+    cursor: pointer;
+  }
+  button:disabled,
+  button[aria-disabled="true"],
+  [role="button"]:disabled,
+  [role="button"][aria-disabled="true"],
+  select:disabled,
+  [data-slot="select-item"][data-disabled],
+  [data-slot="sidebar-menu-button"]:disabled,
+  [data-slot="sidebar-menu-button"][aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+  input:not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+  textarea,
+  [contenteditable="true"] {
+    cursor: text;
+  }
 }
 
 .markdown-body > :first-child {
@@ -167,6 +195,7 @@
 .markdown-body a {
   color: var(--primary);
   text-underline-offset: 2px;
+  cursor: pointer;
 }
 
 .markdown-body pre,

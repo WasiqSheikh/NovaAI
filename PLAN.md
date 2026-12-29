@@ -282,17 +282,21 @@ Status values: `not started` · `in progress` · `done`
 
 ## Phase 9 — Polish
 
-**Status:** not started
+**Status:** in progress
 
 **Goal:** Clear errors, loading states, and empty states. The app should stay usable when the API is slow, down, or has no data yet.
+
+This phase is not finished. The current slice covers user-safe errors, keeping a failed first conversation selected, real document delete, and pointer cursors. Other Phase 9 polish can continue later.
 
 **Files to change**
 
 | File | What it must achieve |
 | --- | --- |
-| Frontend chat and sidebar components | Loading indicators, empty “no conversations yet”, and readable error messages. |
-| `backend/app/api/` routes | Consistent error payloads for missing keys, bad uploads, and unknown conversation IDs. |
-| `docs/api.md` | Document those error shapes. |
+| Frontend chat and sidebar components | Loading indicators, empty “no conversations yet”, and readable error messages. Internal codes such as `BACKEND_UNREACHABLE` stay out of the UI. |
+| `backend/app/api/chat.py` | Send SSE `meta` with `conversation_id` and `model` after the user message is saved, and include `conversation_id` on the `error` event. |
+| `backend/app/api/documents.py` | `DELETE /documents/{document_id}` removes the SQLite row, Chroma chunks, and saved file. Unknown ids return 404. |
+| `frontend` interactive controls | Pointer cursors on clickable controls, not-allowed on disabled controls, text cursor on inputs, and resize cursor on the sidebar rail. |
+| `docs/api.md` | Document the `meta` event, delete endpoint, and error shapes. |
 
 **Docs to update:** `docs/api.md`, `docs/setup.md`, `README.md`, `PLAN.md`
 
@@ -300,8 +304,11 @@ Status values: `not started` · `in progress` · `done`
 
 1. Open the app with no conversations and confirm the empty state.
 2. Send a message and confirm a loading or streaming state.
-3. Stop the backend and confirm the UI shows an error, not a blank screen.
+3. Stop the backend and confirm the UI shows a localized error, not a blank screen and not an internal code.
 4. Request a missing conversation ID and confirm a clear 404-style error.
+5. Interrupt a first chat stream after `meta` and confirm the new conversation stays selected with its title and user message.
+6. Upload a document, delete it with remove/X, confirm it is absent from `GET /documents`, and confirm NovaAI no longer finds it.
+7. Hover interactive controls and confirm pointer, disabled, text, and resize cursors.
 
 ---
 

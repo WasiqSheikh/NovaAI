@@ -1,6 +1,6 @@
 # Setup
 
-Phase 1 through Phase 8 commands are real. Later sections stay as targets until that phase lands.
+Phase 1 through Phase 8 commands are real. Phase 9 is in progress. Later sections stay as targets until that phase lands.
 
 ## Requirements
 
@@ -66,6 +66,8 @@ Chat check: put `GROQ_API_KEY` and `TAVILY_API_KEY` in `backend/.env`, restart t
 
 Document check: put `GOOGLE_API_KEY` in `backend/.env`, restart the server, upload a TXT or PDF with `POST /documents`, then list it with `GET /documents`. Ask a question that only that file can answer. Ask another question that the file cannot answer and confirm the assistant says no document matches. Upload a `.docx` and confirm it is rejected. `backend/chroma_db` and `backend/uploads` are gitignored.
 
+Document delete check, from Phase 9: upload a file with a unique fact, confirm `GET /documents` lists it, delete it with `DELETE /documents/{document_id}`, and confirm it is gone from `GET /documents`. Asking about that fact afterwards should no longer find the deleted file. An unknown id returns `404`.
+
 ## Frontend (from Phase 7)
 
 ```
@@ -92,7 +94,9 @@ From Phase 7.5, check light/dark/system theme, English and Roman Urdu on the sam
 5. Refresh the page, open the same conversation, and confirm history loads.
 6. Switch the model selector, send another message, and confirm a reply comes back.
 7. Upload a PDF, TXT, or Markdown file and ask a question about it.
-8. Stop the backend, reload the frontend, and confirm a clear error appears instead of a crash.
+8. Stop the backend, reload the frontend, and confirm a clear error appears instead of a crash. The error must be localized text, with no internal code such as `BACKEND_UNREACHABLE`.
+9. Upload a document, click remove/X, and confirm the chip stays until deletion succeeds. Then confirm `GET /documents` no longer lists it.
+10. Start a new chat after an upload and confirm the document chip stays until you delete it.
 
 ## Deploy (Phase 10)
 

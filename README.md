@@ -4,7 +4,7 @@ NovaAI is a learning project: a chat app with an agent that can reply, search th
 
 ## Current status
 
-Phases 1 through 8 are done. The Next.js chat UI talks only to FastAPI. Conversations, streamed replies, model choice, and document upload are live. Theme, English and Roman Urdu, and the logo from Phase 7.5 are unchanged.
+Phases 1 through 8 are done. Phase 9 polish is in progress. The Next.js chat UI talks only to FastAPI. Conversations, streamed replies, model choice, and document upload are live. Theme, English and Roman Urdu, and the logo from Phase 7.5 are unchanged. This Phase 9 slice keeps error text user-safe, selects a new conversation as soon as chat `meta` arrives, deletes an uploaded document from the remove control, and uses pointer cursors on interactive controls.
 
 ## Stack
 
@@ -49,7 +49,7 @@ The SQLite file `backend/novaai.db` is created on first start and is gitignored.
 
 The Next.js UI talks only to FastAPI. FastAPI runs a LangGraph agent. The agent answers directly or calls a tool. Tokens stream back to the UI. Conversations are saved in SQLite.
 
-From Phase 7, the chat UI has a model selector. From Phase 7.5, it also has light/dark theme, English and Roman Urdu, and the NovaAI logo. From Phase 8, the sidebar loads saved conversations, chat streams from `POST /chat`, every chat request sends the selected Groq model, and the composer uploads PDF, TXT, or Markdown files. The Gemini key is used only for embeddings.
+From Phase 7, the chat UI has a model selector. From Phase 7.5, it also has light/dark theme, English and Roman Urdu, and the NovaAI logo. From Phase 8, the sidebar loads saved conversations, chat streams from `POST /chat`, every chat request sends the selected Groq model, and the composer uploads PDF, TXT, or Markdown files. The Gemini key is used only for embeddings. From Phase 9, remove/X deletes that document from SQLite, ChromaDB, and `backend/uploads`. UI errors stay localized and do not show internal codes.
 
 There is no login. Every conversation uses `user_id = "local"` so real accounts can be added later without redesigning the database.
 

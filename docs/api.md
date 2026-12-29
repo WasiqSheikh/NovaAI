@@ -1,6 +1,6 @@
 # API
 
-Phase 1 health, Phase 2 conversations, Phase 4 SSE chat, Phase 5 agent tools, Phase 6 documents, and Phase 8 frontend CORS are live. Later endpoints are still the planned contract until their `PLAN.md` phase lands.
+Phase 1 health, Phase 2 conversations, Phase 4 SSE chat, Phase 5 agent tools, Phase 6 documents, and Phase 8 frontend CORS are live. Phase 9 adds document delete and an early chat `meta` event. Later endpoints are still the planned contract until their `PLAN.md` phase lands.
 
 Base URL (local): `http://127.0.0.1:8000`
 
@@ -70,9 +70,12 @@ If the conversation title is still the default `"New chat"`, the backend sets it
 
 The response is `text/event-stream`. Event types:
 
+- `meta` — sent immediately after the conversation is created or found and the user message is saved, before model tokens. `data` is `{ "conversation_id": "...", "model": "..." }`
 - `token` — `data` is `{ "text": "piece of assistant text" }`
 - `done` — `data` is `{ "conversation_id": "...", "model": "..." }`
-- `error` — `data` is `{ "message": "Chat generation failed" }`
+- `error` — `data` is `{ "message": "Chat generation failed", "conversation_id": "..." }`
+
+The frontend uses `meta` to select the conversation before the reply finishes. If generation fails after `meta`, the conversation stays selected and the saved user message remains available.
 
 ## Documents
 
@@ -86,13 +89,21 @@ Multipart upload. Form field name: `file`. Allowed types: PDF, TXT, and Markdown
 
 Lists uploaded documents, newest first.
 
+`DELETE /documents/{document_id}`
+
+Deletes the SQLite document row, every ChromaDB chunk for that `document_id`, and the saved file in `backend/uploads`. Success returns `204` with an empty body. An unknown id returns `404` with `{ "detail": "Document not found" }`. If chunk, file, or database deletion fails in a way that could leave the document searchable, the response is `500` with `{ "detail": "Could not delete the document" }` and the API does not report success.
+
+Uploaded documents are global to NovaAI. Starting a new chat does not delete them.
+
 ## Errors
 
-From Phase 9, errors use one JSON shape:
+HTTP errors use one JSON shape:
 
 ```json
 { "detail": "short readable message" }
 ```
+
+The frontend keeps machine-readable codes such as `BACKEND_UNREACHABLE` and `CHAT_STREAM_INCOMPLETE` out of the UI. It shows localized English or Roman Urdu text instead. Safe validation details, such as an unsupported file type or a file with no extractable text, may be mapped to localized messages. Raw backend or internal details are not appended to UI errors.
 
 ## CORS
 

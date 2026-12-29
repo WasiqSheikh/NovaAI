@@ -12,6 +12,7 @@ import {
   InputGroupTextarea,
 } from "@/components/ui/input-group"
 import type { ChatModel } from "@/lib/models"
+import type { UploadedDocument } from "@/lib/types"
 
 export function Composer({
   value,
@@ -19,8 +20,8 @@ export function Composer({
   onSend,
   model,
   onModelChange,
-  fileName,
-  onFileNameChange,
+  documents,
+  onDocumentsChange,
   disabled,
 }: {
   value: string
@@ -28,8 +29,8 @@ export function Composer({
   onSend: () => void
   model: ChatModel
   onModelChange: (model: ChatModel) => void
-  fileName: string | null
-  onFileNameChange: (name: string | null) => void
+  documents: UploadedDocument[]
+  onDocumentsChange: (documents: UploadedDocument[]) => void
   disabled?: boolean
 }) {
   const t = useTranslations("Composer")
@@ -64,8 +65,8 @@ export function Composer({
         <InputGroupAddon align="block-end" className="justify-between gap-2">
           <div className="flex min-w-0 items-center gap-1">
             <DocumentUpload
-              fileName={fileName}
-              onFileNameChange={onFileNameChange}
+              documents={documents}
+              onDocumentsChange={onDocumentsChange}
               disabled={disabled}
             />
             <ModelSelector value={model} onChange={onModelChange} />
