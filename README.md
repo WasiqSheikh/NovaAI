@@ -2,6 +2,8 @@
 
 NovaAI is a learning project: a chat app with an agent that can reply, search the web, recall past conversations, and answer from uploaded documents.
 
+![NovaAI chat interface](docs/images/novaai-screenshot.jpg)
+
 ## Current status
 
 Phases 1 through 10 are done. NovaAI is deployed on 2026-12-30.
