@@ -1,5 +1,17 @@
 # Decisions
 
+## 2026-12-30 — Phase 10 deployment
+
+**Decision:** The backend is on Render at `https://novaai-backend-nton.onrender.com/`. The frontend is on Vercel at `https://novaai-frontend-mocha.vercel.app/`. Render uses root directory `backend`, build `uv sync`, and start `uv run fastapi run app/main.py --host 0.0.0.0`. Vercel uses root directory `frontend`, build `npm run build`, and `NEXT_PUBLIC_API_URL=https://novaai-backend-nton.onrender.com`. Render `CORS_ORIGINS` uses the Vercel origin `https://novaai-frontend-mocha.vercel.app`. Secrets stay in host environment settings.
+
+**Reason:** Phase 10 deploys the free-tier app. The live URLs were confirmed after deploy.
+
+## 2026-12-30 — Production-safe backend unreachable message
+
+**Decision:** English and Roman Urdu unreachable-backend messages no longer name `http://127.0.0.1:8000`. They use generic retry wording and still keep internal codes out of the UI.
+
+**Reason:** The deployed app must not show local addresses or internal error codes.
+
 ## 2026-12-29 — Hide the Next.js development indicator
 
 **Decision:** `frontend/next.config.ts` sets `devIndicators: false`. The idle Next.js **N** badge is hidden during local development. Compile and runtime errors can still appear.
@@ -140,9 +152,9 @@ The backend validates the requested model against this list. If the model is mis
 
 ## 2026-12-29 — Production CORS comes from CORS_ORIGINS
 
-**Decision:** Production CORS is set with the `CORS_ORIGINS` environment variable. The Vercel origin is not hardcoded in source. `NEXT_PUBLIC_API_URL` on Vercel points at the Render URL.
+**Decision:** Production CORS is set with the `CORS_ORIGINS` environment variable. The Vercel origin is not hardcoded in source. `NEXT_PUBLIC_API_URL` on Vercel points at the Render URL. The live CORS value is `https://novaai-frontend-mocha.vercel.app`.
 
-**Reason:** The final Vercel origin is known only after the frontend project exists. Host environment settings keep secrets and deploy URLs out of git.
+**Reason:** The final Vercel origin is known only after the frontend project exists. Host environment settings keep secrets out of git. The public frontend origin is not a secret.
 
 ## 2026-12-28 — Render free-tier storage is temporary
 

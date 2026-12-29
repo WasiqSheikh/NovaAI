@@ -4,6 +4,8 @@ Phase 1 health, Phase 2 conversations, Phase 4 SSE chat, Phase 5 agent tools, Ph
 
 Base URL (local): `http://127.0.0.1:8000`
 
+Base URL (deployed): `https://novaai-backend-nton.onrender.com`
+
 The frontend talks only to this API. There is no agent logic in Next.js.
 
 ## Health
@@ -103,10 +105,10 @@ HTTP errors use one JSON shape:
 { "detail": "short readable message" }
 ```
 
-The frontend keeps machine-readable codes such as `BACKEND_UNREACHABLE` and `CHAT_STREAM_INCOMPLETE` out of the UI. It shows localized English or Roman Urdu text instead. Safe validation details, such as an unsupported file type or a file with no extractable text, may be mapped to localized messages. Raw backend or internal details are not appended to UI errors.
+The frontend keeps machine-readable codes such as `BACKEND_UNREACHABLE` and `CHAT_STREAM_INCOMPLETE` out of the UI. It shows localized English or Roman Urdu text instead. The unreachable-backend message does not include a local address. Safe validation details, such as an unsupported file type or a file with no extractable text, may be mapped to localized messages. Raw backend or internal details are not appended to UI errors.
 
 ## CORS
 
-From Phase 8, the browser calls FastAPI directly. Allowed origins come from `CORS_ORIGINS`. The default is `http://127.0.0.1:3000,http://localhost:3000`. For deployment, set `CORS_ORIGINS` to the final Vercel origin. Do not hardcode that origin in source.
+From Phase 8, the browser calls FastAPI directly. Allowed origins come from `CORS_ORIGINS`. The default is `http://127.0.0.1:3000,http://localhost:3000`. The deployed backend uses `CORS_ORIGINS=https://novaai-frontend-mocha.vercel.app`. Do not hardcode that origin in source.
 
 The frontend reads the chat SSE stream with `fetch` and a readable-stream reader. It does not use `EventSource`, because chat is a `POST`.

@@ -1,6 +1,6 @@
 # Setup
 
-Phase 1 through Phase 9 commands are real. Phase 10 is prepared here and has not been deployed yet.
+Phase 1 through Phase 10 commands are real. NovaAI was deployed on 2026-12-30.
 
 ## Requirements
 
@@ -94,7 +94,7 @@ From Phase 7.5, check light/dark/system theme, English and Roman Urdu on the sam
 5. Refresh the page, open the same conversation, and confirm history loads.
 6. Switch the model selector, send another message, and confirm a reply comes back.
 7. Upload a PDF, TXT, or Markdown file and ask a question about it.
-8. Stop the backend, reload the frontend, and confirm a clear error appears instead of a crash. The error must be localized text, with no internal code such as `BACKEND_UNREACHABLE`.
+8. Stop the backend, reload the frontend, and confirm a clear error appears instead of a crash. The error must be localized text, with no local address and no internal code such as `BACKEND_UNREACHABLE`.
 9. Upload a document, click remove/X, and confirm the chip stays until deletion succeeds. Then confirm `GET /documents` no longer lists it.
 10. Start a new chat after an upload and confirm the document chip stays until you delete it.
 11. Open a saved conversation, switch English and Roman Urdu, and confirm that conversation stays open.
@@ -103,9 +103,11 @@ From Phase 7.5, check light/dark/system theme, English and Roman Urdu on the sam
 
 Memory recall is keyword-based. It uses SQLite `ILIKE` over past messages, excludes the current conversation, and returns at most 5 matches. A new chat does not automatically know facts from earlier chats.
 
+NovaAI does not have profile long-term memory yet. It does not store a user profile.
+
 Render free-tier storage is temporary. `novaai.db`, `chroma_db`, and `uploads` live on the web service filesystem. Render free web services have an ephemeral filesystem, so those files are lost on redeploy, restart, or idle spin-down. Free instances cannot attach a persistent disk.
 
-## Deploy settings (Phase 10, not deployed yet)
+## Deploy settings (Phase 10)
 
 Use free tiers only. Put secrets in each host’s environment settings. Do not commit `.env`, `.env.local`, database files, uploads, or Chroma data.
 
@@ -129,7 +131,13 @@ Required environment variable names:
 - `GOOGLE_API_KEY`
 - `CORS_ORIGINS`
 
-Set `CORS_ORIGINS` to the final Vercel origin, for example `https://your-app.vercel.app`. Add `http://localhost:3000` only if you also want the local frontend to call the deployed API. Do not hardcode the production origin in source.
+`CORS_ORIGINS` is a comma-separated list of allowed browser origins, with no trailing slash. The live value format is:
+
+```
+CORS_ORIGINS=https://novaai-frontend-mocha.vercel.app
+```
+
+Add `http://localhost:3000` only if you also want the local frontend to call the deployed API, for example `https://novaai-frontend-mocha.vercel.app,http://localhost:3000`. Do not hardcode the production origin in source.
 
 Optional non-secret names, if you want to override the code defaults:
 
@@ -149,18 +157,16 @@ Optional non-secret names, if you want to override the code defaults:
 | Build Command | `npm run build` |
 | Environment variable | `NEXT_PUBLIC_API_URL` |
 
-Set `NEXT_PUBLIC_API_URL` to the Render backend URL, for example `https://your-service.onrender.com`, with no trailing slash. `NEXT_PUBLIC_` values are inlined at build time, so set this before the Vercel build and redeploy after changing it.
+Set `NEXT_PUBLIC_API_URL` to the Render backend URL with no trailing slash:
 
-## Deployment checklist
+```
+NEXT_PUBLIC_API_URL=https://novaai-backend-nton.onrender.com
+```
 
-Stop before any Render or Vercel account action until you are ready to deploy.
+`NEXT_PUBLIC_` values are inlined at build time, so set this before the Vercel build and redeploy after changing it.
 
-1. Confirm git does not track `.env`, `.env.local`, `novaai.db`, `uploads`, or `chroma_db`.
-2. Confirm `backend/uv.lock` and `frontend/package-lock.json` are committed.
-3. Create the Render web service with the backend settings above. Do not paste secret values into the repo.
-4. After Render gives you a URL, open `https://your-service.onrender.com/health` and confirm `{ "status": "ok" }`.
-5. Create the Vercel project with the frontend settings above. Set `NEXT_PUBLIC_API_URL` to the Render URL before the first production build.
-6. Copy the final Vercel origin into Render `CORS_ORIGINS`, then redeploy the backend if that value changed.
-7. Open the Vercel URL, send a chat message, and confirm streaming and saved history.
-8. Confirm the browser bundle contains the public API URL and no API keys.
-9. Remember that Render free-tier SQLite, ChromaDB, and uploads are temporary.
+Live URLs:
+
+- Frontend: https://novaai-frontend-mocha.vercel.app/
+- Backend: https://novaai-backend-nton.onrender.com/
+- Health: https://novaai-backend-nton.onrender.com/health

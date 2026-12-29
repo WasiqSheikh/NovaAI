@@ -4,7 +4,12 @@ NovaAI is a learning project: a chat app with an agent that can reply, search th
 
 ## Current status
 
-Phases 1 through 9 are done. Phase 10 deployment is not started. The Next.js chat UI talks only to FastAPI. Conversations, streamed replies, model choice, document upload, and document delete are live. Theme, English and Roman Urdu, and the logo from Phase 7.5 are unchanged.
+Phases 1 through 10 are done. NovaAI is deployed on 2026-12-30.
+
+- Live demo: [https://novaai-frontend-mocha.vercel.app/](https://novaai-frontend-mocha.vercel.app/)
+- Backend health: [https://novaai-backend-nton.onrender.com/health](https://novaai-backend-nton.onrender.com/health)
+
+The Next.js chat UI talks only to FastAPI. Conversations, streamed replies, model choice, document upload, and document delete are live. Theme, English and Roman Urdu, and the logo from Phase 7.5 are unchanged.
 
 ## Features
 
@@ -68,13 +73,13 @@ There is no login. Every conversation uses `user_id = "local"` so real accounts 
 
 Memory recall is keyword-based. It searches saved past messages with a SQLite `ILIKE` match, skips the current conversation, and returns at most 5 messages. A new chat does not load earlier facts on its own. The agent uses recall only when the user refers to a past conversation, and only if the keywords match.
 
-On Render free tier, local files are temporary. SQLite, ChromaDB, and uploaded files reset when the service redeploys, restarts, or spins down after idle time. Free web services cannot attach a persistent disk. That limit is accepted for now.
+NovaAI does not have profile long-term memory yet. It does not keep a user profile, and a new chat does not automatically know facts such as your name.
 
-The local backend-down message still names `http://127.0.0.1:8000`. After deployment, confirm the live API URL separately.
+On Render free tier, local files are temporary. SQLite, ChromaDB, and uploaded files reset when the service redeploys, restarts, or spins down after idle time. Free web services cannot attach a persistent disk. That limit is accepted for now.
 
 ## Deploy
 
-Do not put secrets in git. Exact Render and Vercel settings, plus the deployment checklist, are in [Setup](docs/setup.md). Phase 10 has not been deployed yet.
+The frontend is on Vercel and the backend is on Render. Secrets stay in host environment settings, not in git. Exact Render and Vercel settings are in [Setup](docs/setup.md).
 
 ## Docs
 

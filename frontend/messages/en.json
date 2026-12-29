@@ -12,7 +12,7 @@
     "loadingConversations": "Loading conversations...",
     "loadingMessages": "Loading messages...",
     "thinking": "NovaAI is thinking...",
-    "backendUnreachable": "Could not reach the backend. Confirm FastAPI is running on http://127.0.0.1:8000.",
+    "backendUnreachable": "Could not reach NovaAI. Please try again shortly.",
     "conversationsError": "Could not load conversations.",
     "conversationError": "Could not load this conversation.",
     "chatError": "The reply could not be completed.",

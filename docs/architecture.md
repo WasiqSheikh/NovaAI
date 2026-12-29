@@ -38,7 +38,10 @@ Opening one loads its messages and gives the agent context.
 - Vector DB: ChromaDB
 - Streaming: SSE
 - Deployment: backend on Render, frontend on Vercel
+- Live frontend: `https://novaai-frontend-mocha.vercel.app/`
+- Live backend: `https://novaai-backend-nton.onrender.com/`
 - Render free-tier storage is temporary. SQLite, ChromaDB, and uploaded files reset on redeploy, restart, or idle spin-down.
+- Memory recall is keyword-based. There is no profile long-term memory yet.
 
 ## Folder structure
 

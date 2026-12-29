@@ -314,7 +314,15 @@ Phase 9 QA passed for lint, production build, backend import/start, empty chat, 
 
 ## Phase 10 — Deployment
 
-**Status:** not started
+**Status:** done
+
+**Deployed:** 2026-12-30
+
+**Live URLs**
+
+- Frontend: https://novaai-frontend-mocha.vercel.app/
+- Backend: https://novaai-backend-nton.onrender.com/
+- Backend health: https://novaai-backend-nton.onrender.com/health
 
 **Goal:** Backend on Render, frontend on Vercel. Free tiers only. Secrets stay in host environment settings, not in git.
 

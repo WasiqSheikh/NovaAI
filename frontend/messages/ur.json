@@ -12,7 +12,7 @@
     "loadingConversations": "Conversations load ho rahi hain...",
     "loadingMessages": "Messages load ho rahe hain...",
     "thinking": "NovaAI soch raha hai...",
-    "backendUnreachable": "Backend se rabta nahi ho saka. Confirm karein ke FastAPI http://127.0.0.1:8000 par chal raha hai.",
+    "backendUnreachable": "NovaAI se rabta nahi ho saka. Thori der baad dobara koshish karein.",
     "conversationsError": "Conversations load nahi ho sakin.",
     "conversationError": "Yeh conversation load nahi ho saki.",
     "chatError": "Jawab mukammal nahi ho saka.",
