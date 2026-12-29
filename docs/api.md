@@ -1,6 +1,6 @@
 # API
 
-Phase 1 health, Phase 2 conversations, Phase 4 SSE chat, Phase 5 agent tools, and Phase 6 documents are live. Later endpoints are still the planned contract until their `PLAN.md` phase lands.
+Phase 1 health, Phase 2 conversations, Phase 4 SSE chat, Phase 5 agent tools, Phase 6 documents, and Phase 8 frontend CORS are live. Later endpoints are still the planned contract until their `PLAN.md` phase lands.
 
 Base URL (local): `http://127.0.0.1:8000`
 
@@ -96,4 +96,6 @@ From Phase 9, errors use one JSON shape:
 
 ## CORS
 
-From Phase 8, the local frontend origin `http://127.0.0.1:3000` is allowed. Production origins are set in Phase 10.
+From Phase 8, the browser calls FastAPI directly. Allowed origins come from `CORS_ORIGINS`. The default is `http://127.0.0.1:3000,http://localhost:3000`. Production origins are set in Phase 10.
+
+The frontend reads the chat SSE stream with `fetch` and a readable-stream reader. It does not use `EventSource`, because chat is a `POST`.

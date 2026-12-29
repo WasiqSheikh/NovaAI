@@ -4,7 +4,7 @@ NovaAI is a learning project: a chat app with an agent that can reply, search th
 
 ## Current status
 
-Phases 1 through 7.5 are done. The backend is ready. The chat UI uses local mock data, with theme, English and Roman Urdu, and the final logo. Live API wiring stays in Phase 8.
+Phases 1 through 8 are done. The Next.js chat UI talks only to FastAPI. Conversations, streamed replies, model choice, and document upload are live. Theme, English and Roman Urdu, and the logo from Phase 7.5 are unchanged.
 
 ## Stack
 
@@ -30,11 +30,12 @@ uv run fastapi dev app/main.py --host 127.0.0.1 --port 8000
 
 ```
 cd frontend
+copy .env.example .env.local
 npm install
 npm run dev -- --hostname 127.0.0.1 --port 3000
 ```
 
-Open [http://127.0.0.1:3000](http://127.0.0.1:3000). The language switcher keeps the same URL and remembers English or Roman Urdu in a cookie. The frontend does not call the backend yet.
+Open [http://127.0.0.1:3000](http://127.0.0.1:3000). The language switcher keeps the same URL and remembers English or Roman Urdu in a cookie. The frontend calls `NEXT_PUBLIC_API_URL`, which defaults to `http://127.0.0.1:8000`.
 
 Health check: [http://127.0.0.1:8000/health](http://127.0.0.1:8000/health)
 
@@ -48,7 +49,7 @@ The SQLite file `backend/novaai.db` is created on first start and is gitignored.
 
 The Next.js UI talks only to FastAPI. FastAPI runs a LangGraph agent. The agent answers directly or calls a tool. Tokens stream back to the UI. Conversations are saved in SQLite.
 
-From Phase 7, the chat UI has a model selector. From Phase 7.5, it also has light/dark theme, English and Roman Urdu, and the NovaAI logo. From Phase 8, every chat request sends the selected Groq model. The Gemini key is used only for embeddings.
+From Phase 7, the chat UI has a model selector. From Phase 7.5, it also has light/dark theme, English and Roman Urdu, and the NovaAI logo. From Phase 8, the sidebar loads saved conversations, chat streams from `POST /chat`, every chat request sends the selected Groq model, and the composer uploads PDF, TXT, or Markdown files. The Gemini key is used only for embeddings.
 
 There is no login. Every conversation uses `user_id = "local"` so real accounts can be added later without redesigning the database.
 

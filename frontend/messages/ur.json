@@ -9,6 +9,13 @@
     "newChat": "Nayi chat",
     "chats": "Chats",
     "noConversations": "Abhi koi conversation nahi",
+    "loadingConversations": "Conversations load ho rahi hain...",
+    "loadingMessages": "Messages load ho rahe hain...",
+    "thinking": "NovaAI soch raha hai...",
+    "backendUnreachable": "Backend se rabta nahi ho saka. Confirm karein ke FastAPI http://127.0.0.1:8000 par chal raha hai.",
+    "conversationsError": "Conversations load nahi ho sakin.",
+    "conversationError": "Yeh conversation load nahi ho saki.",
+    "chatError": "Jawab mukammal nahi ho saka.",
     "you": "Aap",
     "assistant": "NovaAI",
     "toggleSidebar": "Sidebar dikhayein ya chhupayein",
@@ -18,7 +25,7 @@
   },
   "Empty": {
     "title": "Aaj main aap ki kya madad kar sakta hoon?",
-    "description": "Ek sawal poochein, sample chat kholein, ya in mein se ek suggestion try karein.",
+    "description": "Ek sawal poochein, document upload karein, ya in mein se ek suggestion try karein.",
     "webSearchTitle": "Web search",
     "webSearchPrompt": "AI agents ke baare mein taaza khabrein web par search karein",
     "documentTitle": "Document ka sawal",
@@ -35,7 +42,11 @@
   },
   "Upload": {
     "choose": "Document choose karein",
-    "remove": "Selected document hataein"
+    "remove": "Selected document hataein",
+    "uploading": "Upload ho raha hai...",
+    "success": "Document upload ho gaya.",
+    "error": "Document upload nahi ho saka.",
+    "unsupported": "Sirf PDF, TXT, aur Markdown files upload ho sakti hain."
   },
   "Model": {
     "label": "Chat model"

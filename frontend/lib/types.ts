@@ -6,8 +6,11 @@ export type ChatMessage = {
   content: string
 }
 
-export type Conversation = {
+export type ConversationSummary = {
   id: string
   title: string
+}
+
+export type ConversationDetail = ConversationSummary & {
   messages: ChatMessage[]
 }

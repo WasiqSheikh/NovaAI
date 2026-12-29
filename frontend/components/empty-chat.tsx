@@ -43,8 +43,10 @@ const SUGGESTIONS = [
 ] as const
 
 export function EmptyChat({
+  disabled,
   onSuggestion,
 }: {
+  disabled?: boolean
   onSuggestion: (prompt: string) => void
 }) {
   const t = useTranslations("Empty")
@@ -77,6 +79,7 @@ export function EmptyChat({
                 type="button"
                 variant="outline"
                 className="h-auto items-start justify-start gap-3 whitespace-normal px-3 py-3 text-start"
+                disabled={disabled}
                 onClick={() => onSuggestion(prompt)}
               >
                 <Icon className="mt-0.5 size-4 text-primary" />

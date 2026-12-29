@@ -20,18 +20,24 @@ import {
   SidebarMenuItem,
   SidebarRail,
 } from "@/components/ui/sidebar"
-import type { Conversation } from "@/lib/types"
+import type { ConversationSummary } from "@/lib/types"
 
 export function ChatSidebar({
   conversations,
   activeId,
+  loading,
+  loadFailed,
+  disabled,
   onSelect,
   onNewChat,
   side,
   dir,
 }: {
-  conversations: Conversation[]
+  conversations: ConversationSummary[]
   activeId: string | null
+  loading: boolean
+  loadFailed: boolean
+  disabled: boolean
   onSelect: (id: string) => void
   onNewChat: () => void
   side: "left" | "right"
@@ -56,6 +62,7 @@ export function ChatSidebar({
           type="button"
           variant="outline"
           className="w-full justify-start"
+          disabled={disabled}
           onClick={onNewChat}
         >
           <PlusIcon />
@@ -66,7 +73,15 @@ export function ChatSidebar({
         <SidebarGroup>
           <SidebarGroupLabel>{t("chats")}</SidebarGroupLabel>
           <SidebarGroupContent>
-            {conversations.length === 0 ? (
+            {loading ? (
+              <p className="px-2 py-1 text-xs text-muted-foreground">
+                {t("loadingConversations")}
+              </p>
+            ) : loadFailed ? (
+              <p className="px-2 py-1 text-xs text-destructive">
+                {t("conversationsError")}
+              </p>
+            ) : conversations.length === 0 ? (
               <p className="px-2 py-1 text-xs text-muted-foreground">
                 {t("noConversations")}
               </p>
@@ -77,6 +92,7 @@ export function ChatSidebar({
                     <SidebarMenuButton
                       isActive={conversation.id === activeId}
                       tooltip={conversation.title}
+                      disabled={disabled}
                       onClick={() => onSelect(conversation.id)}
                     >
                       <MessageSquareIcon />

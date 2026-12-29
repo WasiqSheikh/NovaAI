@@ -1,6 +1,6 @@
 # Setup
 
-Phase 1 through Phase 7.5 commands are real. Later sections stay as targets until that phase lands.
+Phase 1 through Phase 8 commands are real. Later sections stay as targets until that phase lands.
 
 ## Requirements
 
@@ -28,15 +28,10 @@ GEMINI_EMBEDDING_MODEL=gemini-embedding-001
 CHROMA_PATH=./chroma_db
 GROQ_MODEL=openai/gpt-oss-120b
 GROQ_ALLOWED_MODELS=openai/gpt-oss-120b,openai/gpt-oss-20b,qwen/qwen3.8-27b
+CORS_ORIGINS=http://127.0.0.1:3000,http://localhost:3000
 ```
 
 Put your real Groq key in `GROQ_API_KEY`, your real Tavily key in `TAVILY_API_KEY`, and your real Google key in `GOOGLE_API_KEY`. Never commit `.env`.
-
-Later phases will add:
-
-```
-CORS_ORIGINS=http://127.0.0.1:3000
-```
 
 Frontend (`frontend/.env.local`), from Phase 8:
 
@@ -44,7 +39,7 @@ Frontend (`frontend/.env.local`), from Phase 8:
 NEXT_PUBLIC_API_URL=http://127.0.0.1:8000
 ```
 
-Copy from `.env.example` when those files exist. `.env` is gitignored.
+Copy from `.env.example`. `.env` and `.env.local` are gitignored. If `NEXT_PUBLIC_API_URL` is missing, the frontend uses `http://127.0.0.1:8000`.
 
 ## Backend (from Phase 1)
 
@@ -75,13 +70,16 @@ Document check: put `GOOGLE_API_KEY` in `backend/.env`, restart the server, uplo
 
 ```
 cd frontend
+copy .env.example .env.local
 npm install
 npm run dev -- --hostname 127.0.0.1 --port 3000
 ```
 
+On macOS or Linux, use `cp .env.example .env.local` instead of `copy`.
+
 Local URL: `http://127.0.0.1:3000`. English is the default. Switch to Roman Urdu from the sidebar. The URL stays the same, and the choice is stored in the `NEXT_LOCALE` cookie.
 
-This phase uses mock conversations and mock replies. Confirm the sidebar, empty-state cards, composer, document button, and model selector. The default model is `openai/gpt-oss-120b`. The UI must not call FastAPI yet.
+Phase 7 built the chat UI with mock data. Phase 8 replaced that mock data with live FastAPI calls. Confirm the sidebar, empty-state cards, composer, document button, and model selector. The default model is `openai/gpt-oss-120b`.
 
 From Phase 7.5, check light/dark/system theme, English and Roman Urdu on the same URL, left-to-right layout, the logo in the sidebar, empty state, and browser tab, and the disclaimer `Nova AI can make mistakes. Check important info.` The Next.js development indicator is hidden with `devIndicators: false`.
 
@@ -89,7 +87,12 @@ From Phase 7.5, check light/dark/system theme, English and Roman Urdu on the sam
 
 1. Start the backend on port 8000.
 2. Start the frontend on port 3000.
-3. Open the frontend and send a chat message.
+3. Open the frontend. The sidebar should load saved conversations from `GET /conversations`.
+4. Send a chat message and confirm tokens appear from `POST /chat`.
+5. Refresh the page, open the same conversation, and confirm history loads.
+6. Switch the model selector, send another message, and confirm a reply comes back.
+7. Upload a PDF, TXT, or Markdown file and ask a question about it.
+8. Stop the backend, reload the frontend, and confirm a clear error appears instead of a crash.
 
 ## Deploy (Phase 10)
 

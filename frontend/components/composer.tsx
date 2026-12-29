@@ -63,7 +63,11 @@ export function Composer({
         />
         <InputGroupAddon align="block-end" className="justify-between gap-2">
           <div className="flex min-w-0 items-center gap-1">
-            <DocumentUpload fileName={fileName} onFileNameChange={onFileNameChange} />
+            <DocumentUpload
+              fileName={fileName}
+              onFileNameChange={onFileNameChange}
+              disabled={disabled}
+            />
             <ModelSelector value={model} onChange={onModelChange} />
           </div>
           <InputGroupButton

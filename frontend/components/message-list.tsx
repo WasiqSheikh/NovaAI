@@ -21,19 +21,25 @@ import {
 } from "@/components/ui/message-scroller"
 import type { ChatMessage } from "@/lib/types"
 
-export function MessageList({ messages }: { messages: ChatMessage[] }) {
+export function MessageList({
+  messages,
+  thinking,
+}: {
+  messages: ChatMessage[]
+  thinking: boolean
+}) {
   const t = useTranslations("App")
 
   return (
     <MessageScrollerProvider>
-      <MessageScroller className="flex-1">
+      <MessageScroller className="min-h-0 flex-1">
         <MessageScrollerViewport>
           <MessageScrollerContent className="mx-auto w-full max-w-3xl px-4 py-6">
-            {messages.map((message) => (
+            {messages.map((message, index) => (
               <MessageScrollerItem
                 key={message.id}
                 messageId={message.id}
-                scrollAnchor={message.role === "user"}
+                scrollAnchor={index === messages.length - 1 && !thinking}
               >
                 <Message align={message.role === "user" ? "end" : "start"}>
                   <MessageContent>
@@ -51,7 +57,7 @@ export function MessageList({ messages }: { messages: ChatMessage[] }) {
                         </BubbleContent>
                       </Bubble>
                     )}
-                    {message.role === "assistant" ? (
+                    {message.role === "assistant" && message.content ? (
                       <MessageFooter>
                         <CopyMessageButton value={message.content} />
                       </MessageFooter>
@@ -60,6 +66,16 @@ export function MessageList({ messages }: { messages: ChatMessage[] }) {
                 </Message>
               </MessageScrollerItem>
             ))}
+            {thinking ? (
+              <MessageScrollerItem messageId="thinking" scrollAnchor>
+                <Message align="start">
+                  <MessageContent>
+                    <MessageHeader>{t("assistant")}</MessageHeader>
+                    <p className="text-sm text-muted-foreground">{t("thinking")}</p>
+                  </MessageContent>
+                </Message>
+              </MessageScrollerItem>
+            ) : null}
           </MessageScrollerContent>
         </MessageScrollerViewport>
         <MessageScrollerButton />

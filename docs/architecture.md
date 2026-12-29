@@ -14,7 +14,7 @@ Follow-up questions load earlier messages from the same conversation.
 The assistant system prompt says it is Nova AI. It searches for current or time-sensitive information, recalls past conversations when the user refers to them, searches uploaded documents when asked, says so when no document matches, and otherwise answers directly.
 Conversation is saved in SQLite via SQLAlchemy.
 Each conversation has `user_id`, which defaults to `"local"` until login exists.
-`DATABASE_URL`, `GROQ_API_KEY`, `TAVILY_API_KEY`, `GOOGLE_API_KEY`, `GEMINI_EMBEDDING_MODEL`, and `CHROMA_PATH` come from `.env`. The SQLite file, Chroma directory, and uploaded files are gitignored.
+`DATABASE_URL`, `GROQ_API_KEY`, `TAVILY_API_KEY`, `GOOGLE_API_KEY`, `GEMINI_EMBEDDING_MODEL`, `CHROMA_PATH`, and `CORS_ORIGINS` come from `.env`. The SQLite file, Chroma directory, and uploaded files are gitignored. The frontend base URL comes from `NEXT_PUBLIC_API_URL`.
 
 Document upload flow:
 Upload -> parse -> chunk -> embed (Gemini `gemini-embedding-001`) -> store in ChromaDB.
@@ -55,9 +55,9 @@ frontend/
   components/          sidebar, chat window, composer, model selector, theme and language controls
   i18n/                next-intl cookie locale, request config, and navigation
   messages/            English and Roman Urdu UI strings
-  lib/                 mock data now; FastAPI helpers in Phase 8
+  lib/                 FastAPI helpers, including the chat SSE reader
   Talks only to FastAPI. No agent logic in Next.js.
-  Phase 7.5 uses local mock data and does not call the backend.
+  Phase 8 loads conversations, streams chat, and uploads documents from the browser.
   Chat messages are user content and are never translated.
   The public chat URL is `/`. English and Roman Urdu are chosen from the sidebar and stored in the `NEXT_LOCALE` cookie.
   `html` and `body` use `suppressHydrationWarning` so theme class changes and browser extensions that add attributes before React loads do not trip a hydration overlay.

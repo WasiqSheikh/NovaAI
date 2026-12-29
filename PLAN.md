@@ -252,7 +252,7 @@ Status values: `not started` · `in progress` · `done`
 
 ## Phase 8 — Connect frontend and backend
 
-**Status:** not started
+**Status:** done
 
 **Goal:** The browser talks only to FastAPI. Enable CORS. Match the API contract in `docs/api.md`. Sidebar loads real conversations. Chat streams real tokens. The chat UI must include a document upload control. The selected model is sent with every chat request.
 

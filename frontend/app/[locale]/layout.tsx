@@ -61,7 +61,7 @@ export default async function LocaleLayout({
       suppressHydrationWarning
     >
       <body
-        className="min-h-full bg-background text-foreground"
+        className="h-svh overflow-hidden bg-background text-foreground"
         suppressHydrationWarning
       >
         <ThemeProvider

@@ -1,5 +1,7 @@
 "use client"
 
+import { useTranslations } from "next-intl"
+
 import { Composer } from "@/components/composer"
 import { EmptyChat } from "@/components/empty-chat"
 import { MessageList } from "@/components/message-list"
@@ -19,6 +21,10 @@ export function ChatWindow({
   fileName,
   onFileNameChange,
   sending,
+  thinking,
+  loadingMessages,
+  disabled,
+  error,
 }: {
   title: string
   messages: ChatMessage[]
@@ -31,9 +37,15 @@ export function ChatWindow({
   fileName: string | null
   onFileNameChange: (name: string | null) => void
   sending: boolean
+  thinking: boolean
+  loadingMessages: boolean
+  disabled: boolean
+  error: string | null
 }) {
+  const t = useTranslations("App")
+
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
+    <div className="flex h-full min-h-0 flex-1 flex-col">
       <header className="flex h-12 items-center gap-2 border-b px-3">
         <SidebarTrigger />
         <h1 className="truncate text-sm font-medium" dir="auto">
@@ -41,11 +53,18 @@ export function ChatWindow({
         </h1>
       </header>
       <div className="flex min-h-0 flex-1 flex-col">
-        {messages.length === 0 ? (
-          <EmptyChat onSuggestion={onSuggestion} />
+        {loadingMessages ? (
+          <p className="px-4 py-6 text-sm text-muted-foreground">{t("loadingMessages")}</p>
+        ) : messages.length === 0 && !thinking ? (
+          <EmptyChat disabled={disabled} onSuggestion={onSuggestion} />
         ) : (
-          <MessageList messages={messages} />
+          <MessageList messages={messages} thinking={thinking} />
         )}
+        {error ? (
+          <p className="mx-auto w-full max-w-3xl px-4 pb-2 text-sm text-destructive" role="alert">
+            {error}
+          </p>
+        ) : null}
         <Composer
           value={draft}
           onChange={onDraftChange}
@@ -54,7 +73,7 @@ export function ChatWindow({
           onModelChange={onModelChange}
           fileName={fileName}
           onFileNameChange={onFileNameChange}
-          disabled={sending}
+          disabled={disabled || sending}
         />
       </div>
     </div>
