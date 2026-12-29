@@ -23,6 +23,37 @@ import {
 import { DEFAULT_MODEL, type ChatModel } from "@/lib/models"
 import type { ChatMessage, ConversationSummary, UploadedDocument } from "@/lib/types"
 
+const ACTIVE_CONVERSATION_KEY = "novaai.activeConversationId"
+const ACTIVE_CONVERSATION_EVENT = "novaai:active-conversation"
+
+function readStoredConversationId() {
+  try {
+    return sessionStorage.getItem(ACTIVE_CONVERSATION_KEY)
+  } catch {
+    return null
+  }
+}
+
+function storeConversationId(conversationId: string | null) {
+  try {
+    const current = sessionStorage.getItem(ACTIVE_CONVERSATION_KEY)
+    if (conversationId) {
+      if (current === conversationId) {
+        return
+      }
+      sessionStorage.setItem(ACTIVE_CONVERSATION_KEY, conversationId)
+    } else if (current) {
+      sessionStorage.removeItem(ACTIVE_CONVERSATION_KEY)
+    } else {
+      return
+    }
+  } catch {
+    return
+  }
+
+  window.dispatchEvent(new Event(ACTIVE_CONVERSATION_EVENT))
+}
+
 export function ChatApp() {
   const t = useTranslations("App")
   const locale = useLocale()
@@ -73,9 +104,10 @@ export function ChatApp() {
   useEffect(() => {
     let cancelled = false
 
-    refreshConversations()
-      .then(() => {
+    listConversations()
+      .then((next) => {
         if (!cancelled) {
+          setConversations(next)
           setConversationsFailed(false)
         }
       })
@@ -107,7 +139,7 @@ export function ChatApp() {
     return () => {
       cancelled = true
     }
-  }, [locale, refreshConversations, t])
+  }, [locale, t])
 
   const activeConversation = useMemo(
     () => conversations.find((conversation) => conversation.id === activeId) ?? null,
@@ -126,9 +158,10 @@ export function ChatApp() {
     setDraft("")
     setError(null)
     setLoadingMessages(false)
+    storeConversationId(null)
   }
 
-  async function selectConversation(conversationId: string) {
+  const selectConversation = useCallback(async (conversationId: string) => {
     if (sending || conversationId === activeId) {
       return
     }
@@ -136,6 +169,7 @@ export function ChatApp() {
     const requestId = loadRequest.current + 1
     loadRequest.current = requestId
     setActiveId(conversationId)
+    storeConversationId(conversationId)
     setActiveTitle(null)
     setMessages([])
     setDraft("")
@@ -162,10 +196,43 @@ export function ChatApp() {
         setLoadingMessages(false)
       }
     }
-  }
+  }, [activeId, sending, t])
+
+  useEffect(() => {
+    function syncStoredConversation() {
+      if (sending) {
+        return
+      }
+
+      const storedId = readStoredConversationId()
+      if (storedId === activeId) {
+        return
+      }
+
+      if (!storedId) {
+        loadRequest.current += 1
+        setActiveId(null)
+        setActiveTitle(null)
+        setMessages([])
+        setDraft("")
+        setError(null)
+        setLoadingMessages(false)
+        return
+      }
+
+      void selectConversation(storedId)
+    }
+
+    syncStoredConversation()
+    window.addEventListener(ACTIVE_CONVERSATION_EVENT, syncStoredConversation)
+    return () => {
+      window.removeEventListener(ACTIVE_CONVERSATION_EVENT, syncStoredConversation)
+    }
+  }, [activeId, selectConversation, sending])
 
   async function rememberConversation(conversationId: string) {
     setActiveId(conversationId)
+    storeConversationId(conversationId)
     try {
       const next = await refreshConversations()
       const saved = next.find((conversation) => conversation.id === conversationId)
@@ -225,11 +292,13 @@ export function ChatApp() {
             streamCompleted = true
             savedConversationId = payload.conversation_id
             setActiveId(payload.conversation_id)
+            storeConversationId(payload.conversation_id)
           },
           onError: (payload) => {
             if (payload.conversationId) {
               savedConversationId = payload.conversationId
               setActiveId(payload.conversationId)
+              storeConversationId(payload.conversationId)
             }
             logTechnicalError("Chat stream error", payload)
             const key = streamErrorKey(payload.code)
@@ -252,6 +321,7 @@ export function ChatApp() {
         const saved = next.find((conversation) => conversation.id === savedConversationId)
         if (saved) {
           setActiveId(saved.id)
+          storeConversationId(saved.id)
           setActiveTitle(saved.title)
         }
       }

@@ -4,7 +4,18 @@ NovaAI is a learning project: a chat app with an agent that can reply, search th
 
 ## Current status
 
-Phases 1 through 8 are done. Phase 9 polish is in progress. The Next.js chat UI talks only to FastAPI. Conversations, streamed replies, model choice, and document upload are live. Theme, English and Roman Urdu, and the logo from Phase 7.5 are unchanged. This Phase 9 slice keeps error text user-safe, selects a new conversation as soon as chat `meta` arrives, deletes an uploaded document from the remove control, and uses pointer cursors on interactive controls.
+Phases 1 through 9 are done. Phase 10 deployment is not started. The Next.js chat UI talks only to FastAPI. Conversations, streamed replies, model choice, document upload, and document delete are live. Theme, English and Roman Urdu, and the logo from Phase 7.5 are unchanged.
+
+## Features
+
+- Streaming chat with saved conversation history
+- Model selector: Groq `openai/gpt-oss-120b` (default), `openai/gpt-oss-20b`, `qwen/qwen3.8-27b`
+- Tavily web search
+- Keyword memory recall from earlier conversations
+- PDF, TXT, and Markdown upload, search, and delete
+- Light, dark, and system theme
+- English and Roman Urdu on the same URL
+- Localized loading, empty, and error states
 
 ## Stack
 
@@ -32,10 +43,10 @@ uv run fastapi dev app/main.py --host 127.0.0.1 --port 8000
 cd frontend
 copy .env.example .env.local
 npm install
-npm run dev -- --hostname 127.0.0.1 --port 3000
+npm run dev -- --port 3000
 ```
 
-Open [http://127.0.0.1:3000](http://127.0.0.1:3000). The language switcher keeps the same URL and remembers English or Roman Urdu in a cookie. The frontend calls `NEXT_PUBLIC_API_URL`, which defaults to `http://127.0.0.1:8000`.
+Open [http://localhost:3000](http://localhost:3000). Do not start the local frontend with `--hostname 127.0.0.1`; that host plus the language rewrite can cause a redirect loop. The language switcher keeps the same URL and remembers English or Roman Urdu in a cookie. Changing language keeps the open conversation selected. The frontend calls `NEXT_PUBLIC_API_URL`, which defaults to `http://127.0.0.1:8000`.
 
 Health check: [http://127.0.0.1:8000/health](http://127.0.0.1:8000/health)
 
@@ -43,9 +54,9 @@ API docs: [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)
 
 Add `GROQ_API_KEY`, `TAVILY_API_KEY`, and `GOOGLE_API_KEY` to `backend/.env` before testing chat, web search, and documents. Restart the server after changing `.env`.
 
-The SQLite file `backend/novaai.db` is created on first start and is gitignored. Chroma data in `backend/chroma_db` and uploaded files in `backend/uploads` are also gitignored.
+The SQLite file `backend/novaai.db` is created on first start and is gitignored. Chroma data in `backend/chroma_db` and uploaded files in `backend/uploads` are also gitignored. `backend/.env` and `frontend/.env.local` are gitignored.
 
-## How it works
+## Architecture
 
 The Next.js UI talks only to FastAPI. FastAPI runs a LangGraph agent. The agent answers directly or calls a tool. Tokens stream back to the UI. Conversations are saved in SQLite.
 
@@ -53,7 +64,17 @@ From Phase 7, the chat UI has a model selector. From Phase 7.5, it also has ligh
 
 There is no login. Every conversation uses `user_id = "local"` so real accounts can be added later without redesigning the database.
 
-On Render free tier, SQLite and ChromaDB files are temporary and reset on redeploy. That limit is accepted for now.
+## Known limitations
+
+Memory recall is keyword-based. It searches saved past messages with a SQLite `ILIKE` match, skips the current conversation, and returns at most 5 messages. A new chat does not load earlier facts on its own. The agent uses recall only when the user refers to a past conversation, and only if the keywords match.
+
+On Render free tier, local files are temporary. SQLite, ChromaDB, and uploaded files reset when the service redeploys, restarts, or spins down after idle time. Free web services cannot attach a persistent disk. That limit is accepted for now.
+
+The local backend-down message still names `http://127.0.0.1:8000`. After deployment, confirm the live API URL separately.
+
+## Deploy
+
+Do not put secrets in git. Exact Render and Vercel settings, plus the deployment checklist, are in [Setup](docs/setup.md). Phase 10 has not been deployed yet.
 
 ## Docs
 

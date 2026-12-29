@@ -282,11 +282,11 @@ Status values: `not started` · `in progress` · `done`
 
 ## Phase 9 — Polish
 
-**Status:** in progress
+**Status:** done
 
 **Goal:** Clear errors, loading states, and empty states. The app should stay usable when the API is slow, down, or has no data yet.
 
-This phase is not finished. The current slice covers user-safe errors, keeping a failed first conversation selected, real document delete, and pointer cursors. Other Phase 9 polish can continue later.
+Phase 9 QA passed for lint, production build, backend import/start, empty chat, loading states, backend-down error, missing conversation 404, streaming, saved history, model switching, document upload/search/delete, theme, English and Roman Urdu, mobile sidebar, and cursor states. Language switching now keeps the open conversation selected.
 
 **Files to change**
 

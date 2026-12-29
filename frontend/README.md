@@ -1,13 +1,20 @@
 # NovaAI frontend
 
-Phase 8 connects this chat UI to FastAPI. The app loads conversations, streams replies, sends the selected model, and uploads documents. It does not contain agent logic or Next.js API routes.
+The chat UI talks only to FastAPI. It loads conversations, streams replies, sends the selected model, uploads and deletes documents, and shows localized loading and error states. It does not contain agent logic or Next.js API routes.
 
 ```
 copy .env.example .env.local
 npm install
-npm run dev -- --hostname 127.0.0.1 --port 3000
+npm run dev -- --port 3000
 ```
 
-`NEXT_PUBLIC_API_URL` defaults to `http://127.0.0.1:8000`.
+`NEXT_PUBLIC_API_URL` defaults to `http://127.0.0.1:8000`. For Vercel, set `NEXT_PUBLIC_API_URL` to the Render backend URL before the production build.
 
-Open [http://127.0.0.1:3000](http://127.0.0.1:3000). Use the sidebar language switcher for English or Roman Urdu. The URL stays the same.
+Open [http://localhost:3000](http://localhost:3000). Use the sidebar language switcher for English or Roman Urdu. The URL stays the same. Do not start local `next dev` with `--hostname 127.0.0.1`.
+
+Production build:
+
+```
+npm run lint
+npm run build
+```

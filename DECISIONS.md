@@ -74,15 +74,21 @@
 
 ## 2026-12-28 — Memory recall tool
 
-**Decision:** The memory recall tool does a keyword search over saved past conversations in SQLite. It excludes the current conversation. It returns at most 5 messages, each with the conversation title and date.
+**Decision:** The memory recall tool does a keyword search over saved past conversations in SQLite. It excludes the current conversation. It returns at most 5 messages, each with the conversation title and date. This is not a profile store or semantic long-term memory. A new chat does not automatically load earlier facts.
 
-**Reason:** Current-thread history is already loaded when a conversation is opened. The tool is for finding facts from earlier chats, without flooding the agent with matches.
+**Reason:** Current-thread history is already loaded when a conversation is opened. The tool is for finding facts from earlier chats, without flooding the agent with matches. Keyword `ILIKE` search was the Phase 5 design.
 
 ## 2026-12-28 — Frontend package manager
 
 **Decision:** The Next.js app will use npm unless you ask for a different tool.
 
 **Reason:** The stack rules require `uv` for Python. They do not name a JavaScript package manager. npm is the default for a standard Next.js setup.
+
+## 2026-12-29 — Local frontend URL is localhost:3000
+
+**Decision:** Local backend stays `http://127.0.0.1:8000`. Local frontend is `http://localhost:3000`, started with `npm run dev -- --port 3000`. CORS still allows both `http://127.0.0.1:3000` and `http://localhost:3000`.
+
+**Reason:** Starting Next.js with `--hostname 127.0.0.1` plus the next-intl rewrite caused `ERR_TOO_MANY_REDIRECTS`. `http://localhost:3000` loads correctly.
 
 ## 2026-12-28 — Local ports
 
@@ -132,8 +138,14 @@ The backend validates the requested model against this list. If the model is mis
 
 **Reason:** You asked for a ChatGPT-style selector. These three IDs were checked on Groq’s official Supported Models page and Rate Limits page on 2026-12-28. `openai/gpt-oss-120b` and `openai/gpt-oss-20b` are production models. `qwen/qwen3.8-27b` is listed as a preview model, and it appears on the same rate-limit table as the other two.
 
+## 2026-12-29 — Production CORS comes from CORS_ORIGINS
+
+**Decision:** Production CORS is set with the `CORS_ORIGINS` environment variable. The Vercel origin is not hardcoded in source. `NEXT_PUBLIC_API_URL` on Vercel points at the Render URL.
+
+**Reason:** The final Vercel origin is known only after the frontend project exists. Host environment settings keep secrets and deploy URLs out of git.
+
 ## 2026-12-28 — Render free-tier storage is temporary
 
-**Decision:** SQLite and ChromaDB files on Render free tier are temporary. They reset on redeploy. This is accepted for now.
+**Decision:** SQLite, ChromaDB, and uploaded files on Render free tier are temporary. They reset on redeploy, restart, or idle spin-down. This is accepted for now.
 
-**Reason:** Free-tier disks do not keep local files across deploys. Persistent storage can be added later if needed.
+**Reason:** Render free web services have an ephemeral filesystem and cannot attach a persistent disk. Persistent storage can be added later if needed.

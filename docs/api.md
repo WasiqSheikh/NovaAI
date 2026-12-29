@@ -1,6 +1,6 @@
 # API
 
-Phase 1 health, Phase 2 conversations, Phase 4 SSE chat, Phase 5 agent tools, Phase 6 documents, and Phase 8 frontend CORS are live. Phase 9 adds document delete and an early chat `meta` event. Later endpoints are still the planned contract until their `PLAN.md` phase lands.
+Phase 1 health, Phase 2 conversations, Phase 4 SSE chat, Phase 5 agent tools, Phase 6 documents, Phase 8 frontend CORS, and Phase 9 document delete plus the early chat `meta` event are live. Memory recall is a keyword search, not a semantic profile store.
 
 Base URL (local): `http://127.0.0.1:8000`
 
@@ -38,7 +38,7 @@ Returns one conversation and its `messages` list. A new conversation has an empt
 
 Live from Phase 4, with Phase 5 tools. `POST /chat` returns an SSE stream. The Phase 3 JSON reply is gone.
 
-The agent may answer directly, call Tavily web search, call memory recall, or search uploaded documents. The client still receives only `token`, `done`, and `error` events. Tool results are not streamed as chat messages and are not saved in SQLite. The saved assistant message is the final reply only. If document search finds no match, the assistant says that no document matches.
+The agent may answer directly, call Tavily web search, call memory recall, or search uploaded documents. Memory recall is keyword-based: it matches past message text with SQLite `ILIKE`, excludes the current conversation, and returns at most 5 messages. The client still receives `meta`, `token`, `done`, and `error` events. Tool results are not streamed as chat messages and are not saved in SQLite. The saved assistant message is the final reply only. If document search finds no match, the assistant says that no document matches.
 
 The chat request may include an optional `model` field.
 
@@ -107,6 +107,6 @@ The frontend keeps machine-readable codes such as `BACKEND_UNREACHABLE` and `CHA
 
 ## CORS
 
-From Phase 8, the browser calls FastAPI directly. Allowed origins come from `CORS_ORIGINS`. The default is `http://127.0.0.1:3000,http://localhost:3000`. Production origins are set in Phase 10.
+From Phase 8, the browser calls FastAPI directly. Allowed origins come from `CORS_ORIGINS`. The default is `http://127.0.0.1:3000,http://localhost:3000`. For deployment, set `CORS_ORIGINS` to the final Vercel origin. Do not hardcode that origin in source.
 
 The frontend reads the chat SSE stream with `fetch` and a readable-stream reader. It does not use `EventSource`, because chat is a `POST`.
